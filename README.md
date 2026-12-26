@@ -6,7 +6,7 @@ A refugee map that answers questions in plain English, shows the figures behind 
 
 [![Watch the demo: the map with the missing groups switched on](docs/demo.jpg)](https://refugee-routes.pages.dev/demo.mp4)
 
-**[Watch the one-minute demo](https://refugee-routes.pages.dev/demo.mp4)**, with a computer voiceover and captions. The revised figure in it is made up, to show how alerts work.
+**[Watch the one-minute demo](https://refugee-routes.pages.dev/demo.mp4)**
 
 ## Why it exists
 
