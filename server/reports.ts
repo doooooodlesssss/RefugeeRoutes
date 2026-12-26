@@ -125,11 +125,11 @@ export async function update(visit: Visit, id: string) {
 /** Swaps a revised answer for the same question answered from the newest figures. The old answer keeps its page. */
 export async function refresh(visit: Visit, id: string) {
   const { db, body, now } = visit, { account } = await access(visit, id, "edit");
-  const old = await db.prepare("SELECT answers.id, answers.question, answers.query FROM report_answers JOIN answers ON answers.id = report_answers.answer WHERE report_answers.report = ? AND answers.id = ?").bind(id, String(body.answer)).first<{ id: string; question: string; query: string }>();
+  const old = await db.prepare("SELECT answers.id, answers.question, answers.query, json_extract(answers.details, '$.doubt') AS doubt FROM report_answers JOIN answers ON answers.id = report_answers.answer WHERE report_answers.report = ? AND answers.id = ?").bind(id, String(body.answer)).first<{ id: string; question: string; query: string; doubt: number | null }>();
   if (!old) throw new Refusal(404, "not_found", "That answer isn’t in this report.");
   const latest = await db.prepare("SELECT max(id) AS id FROM versions").first<{ id: number }>();
   const version = (await readVersion(db, latest!.id))!, query = JSON.parse(old.query) as SavedAnswer["query"];
-  const saved = await storeAnswer(db, version, old.question, query, await runOn(db, version, (data) => runQuery(query, data)), now);
+  const saved = await storeAnswer(db, version, old.question, query, await runOn(db, version, (data) => runQuery(query, data)), now, Boolean(old.doubt));
   if (!("id" in saved.body)) throw new Refusal(saved.status, saved.body.error, saved.body.message);
   const stamp = secret(16), fresh = saved.body.id;
   const [changed] = await db.batch<{ stamp: string }>([

@@ -1,14 +1,16 @@
 // Sign-in with passkeys. There are no emails or passwords, so there are none to leak.
 import { generateAuthenticationOptions, generateRegistrationOptions, verifyAuthenticationResponse, verifyRegistrationResponse, type AuthenticationResponseJSON, type RegistrationResponseJSON } from "@simplewebauthn/server";
 import { isoBase64URL } from "@simplewebauthn/server/helpers";
+import { isSigned, sign } from "./keys.ts";
 import { reportsFor, type ReportSummary } from "./reports.ts";
 import { confirmed, findAccount, fingerprint, later, readName, Refusal, secret, signedIn, type Account, type Role, type Visit } from "./visit.ts";
 
 export const NEW_ACCOUNTS_A_DAY = 500;
-const SESSION_DAYS = 30, MAX_PASSKEYS = 10, MAX_WAITING = 1000;
+const SESSION_DAYS = 30, MAX_PASSKEYS = 10;
 
 type Purpose = "new" | "signin" | "add" | "recover" | "confirm";
-type Challenge = { challenge: string; purpose: Purpose; account: string | null; name: string | null; recovery: string | null; expires_at: string };
+/** Signed and sent to the browser, which sends it back. Nothing is stored until it has been used. */
+type Challenge = { purpose: Purpose; account: string | null; name: string | null; recovery: string | null; expires_at: string; nonce: string };
 type Passkey = { id: string; account: string; public_key: string; counter: number; transports: string };
 export type Me = {
   account: { id: string; name: string } | null;
@@ -48,24 +50,32 @@ export async function begin(visit: Visit) {
   const known = account && purpose !== "new" ? (await db.prepare("SELECT id, transports FROM passkeys WHERE account = ?").bind(account).all<Passkey>()).results : [];
   const keys = known.map((k) => ({ id: k.id, transports: JSON.parse(k.transports) as string[] }));
   if (keys.length >= MAX_PASSKEYS && purpose === "add") throw new Refusal(409, "too_many", `An account can have ${MAX_PASSKEYS} passkeys. Remove one first.`);
+  const waiting = JSON.stringify({ purpose, account, name, recovery, expires_at: later(now, 5), nonce: secret() } satisfies Challenge);
+  const challenge = `${await sign(db, "sign-in", waiting)}${waiting}`;
   const creating = purpose !== "signin" && purpose !== "confirm";
   const options = creating
     ? await generateRegistrationOptions({
-      rpName: "RefugeeRoutes", rpID: host, userID: new TextEncoder().encode(account!), userName: name!, userDisplayName: name!, attestationType: "none",
+      rpName: "RefugeeRoutes", rpID: host, userID: new TextEncoder().encode(account!), userName: name!, userDisplayName: name!, attestationType: "none", challenge,
       excludeCredentials: keys, authenticatorSelection: { residentKey: "required", userVerification: "required" }, supportedAlgorithmIDs: [-7, -257],
     })
-    : await generateAuthenticationOptions({ rpID: host, userVerification: "required", allowCredentials: purpose === "confirm" ? keys : [] });
+    : await generateAuthenticationOptions({ challenge, rpID: host, userVerification: "required", allowCredentials: purpose === "confirm" ? keys : [] });
 
-  const [, added] = await db.batch<{ challenge: string }>([
-    db.prepare("DELETE FROM challenges WHERE expires_at <= ?").bind(now.toISOString()),
-    db.prepare("INSERT INTO challenges (challenge, purpose, account, name, recovery, expires_at) SELECT ?, ?, ?, ?, ?, ? WHERE (SELECT count(*) FROM challenges) < ? RETURNING challenge")
-      .bind(options.challenge, purpose, account, name, recovery, later(now, 5), MAX_WAITING),
-  ]);
-  if (!added.results.length) throw new Refusal(429, "busy", "Too many people are signing in. Try again in five minutes.");
   return { creating, options };
 }
 
 const NOT_ACCEPTED = () => new Refusal(401, "not_accepted", "That passkey wasn’t accepted. Try again.");
+
+const TOO_LATE = () => new Refusal(401, "too_late", "That took too long. Try again.");
+async function readChallenge(db: Visit["db"], signed: string): Promise<Challenge | null> {
+  let text = "";
+  try { text = isoBase64URL.toUTF8String(signed); } catch { return null; }
+  return await isSigned(db, "sign-in", text.slice(64), text.slice(0, 64)) ? JSON.parse(text.slice(64)) as Challenge : null;
+}
+/** Each challenge works once. Only called after the passkey has been checked, so nobody can fill this up without one. */
+async function spend({ db }: Visit, challenge: string, { expires_at }: Challenge): Promise<void> {
+  const first = await db.prepare("INSERT OR IGNORE INTO used_challenges (id, expires_at) VALUES (?, ?) RETURNING id").bind(await fingerprint(challenge), expires_at).first();
+  if (!first) throw TOO_LATE();
+}
 
 /** Step two: checks what the browser signed. Each challenge works once. */
 export async function finish(visit: Visit) {
@@ -74,18 +84,19 @@ export async function finish(visit: Visit) {
   let signed = "";
   try { signed = JSON.parse(isoBase64URL.toUTF8String(response.response.clientDataJSON)).challenge; } catch { /* no challenge will match */ }
   if (typeof signed !== "string" || !signed) throw NOT_ACCEPTED();
-  const started = await db.prepare("DELETE FROM challenges WHERE challenge = ? RETURNING *").bind(signed).first<Challenge>();
-  if (!started || started.expires_at <= now.toISOString()) throw new Refusal(401, "too_late", "That took too long. Try again.");
+  const started = await readChallenge(db, signed);
+  if (!started || started.expires_at <= now.toISOString()) throw TOO_LATE();
   const { purpose } = started;
   // Adding or confirming only counts for the person who started it.
   const current = purpose === "add" || purpose === "confirm" ? await signedIn(visit) : null;
   if (current && current.id !== started.account) throw NOT_ACCEPTED();
 
-  const checks = { expectedChallenge: started.challenge, expectedOrigin: origin, expectedRPID: host, requireUserVerification: true };
+  const checks = { expectedChallenge: signed, expectedOrigin: origin, expectedRPID: host, requireUserVerification: true };
   if (purpose === "signin" || purpose === "confirm") return useKey(visit, started, response as AuthenticationResponseJSON, checks);
 
   const result = await verifyRegistrationResponse({ ...checks, response: response as RegistrationResponseJSON }).catch(() => null);
   if (!result?.verified) throw NOT_ACCEPTED();
+  await spend(visit, signed, started);
   const { id, publicKey, counter, transports } = result.registrationInfo.credential;
   const account = started.account!, at = now.toISOString();
   const code = purpose === "add" ? null : secret();
@@ -124,6 +135,7 @@ async function useKey(visit: Visit, started: Challenge, response: Authentication
     ...checks, response, credential: { id: key.id, publicKey: isoBase64URL.toBuffer(key.public_key), counter: key.counter, transports: JSON.parse(key.transports) },
   }).catch(() => null);
   if (!result?.verified) throw NOT_ACCEPTED();
+  await spend(visit, checks.expectedChallenge, started);
   const counter = result.authenticationInfo.newCounter, at = now.toISOString();
   if (counter > key.counter) await db.prepare("UPDATE passkeys SET counter = ? WHERE id = ?").bind(counter, key.id).run();
   if (started.purpose === "confirm") {

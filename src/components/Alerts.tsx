@@ -28,7 +28,7 @@ export function AlertList() {
         <li key={`${a.report} ${a.version}`}>
           <h3><a href={`?view=report&id=${a.report}`}>{a.title}</a></h3>
           {a.changes.map((c) => <dl key={c.question}><dt>Before</dt><dd>{c.before}</dd><dt>Now</dt><dd>{c.after}</dd></dl>)}
-          <button type="button" className="link" disabled={busy} aria-label={`Mark as read: ${a.title}`} onClick={() => run(async () => { await call("POST", `alerts/${a.report}/read`, { version: a.version }); await reload(); })}>Mark as read</button>
+          <button type="button" className="link" disabled={busy} aria-label={`Mark as read: ${a.title}`} onClick={() => run(async () => { await call("POST", `alerts/${a.report}/read`, { version: a.version, told: a.told }); await reload(); })}>Mark as read</button>
         </li>
       ))}</ul>
       {error && <p role="alert" className="problem">{error}</p>}

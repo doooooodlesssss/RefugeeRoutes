@@ -17,9 +17,9 @@ export function DesignView() {
         <h2>The AI never writes a number</h2>
         <p>It turns a question into a small query. Code checks the query against the words you typed, runs it, and writes the sentence. The AI can still misread a question, but it can’t invent a figure. The <a href="?view=scorecard">scorecard</a> shows how often it gets one wrong. When the AI isn’t available, fixed rules read the question.</p>
         <h2>A saved figure can’t be faked or changed</h2>
-        <p>Your browser sends the question and the query, never the figure. The server works the figure out again from its own database and saves it with its source and data version. When UNHCR revises a number, the saved answer stays as it was, and a new one is made beside it.</p>
+        <p>Your browser sends the question and the query, never the figure. The server works the figure out again from its own database and saves it with its source and data version. It also checks that the query really is this site’s reading of that question. When UNHCR revises a number, the saved answer stays as it was, and a new one is made beside it.</p>
         <h2>One change, one alert</h2>
-        <p>Every minute a job looks for reports that haven’t been checked against the newest figures. All its progress is in the database, so if it stops halfway the next run carries on. An alert is stored under its person, report and version, so a second copy can’t exist. The tests stop the job before and after every database call, and everyone still gets exactly one alert.</p>
+        <p>Every minute a job looks for reports that haven’t been checked against the newest figures. All its progress is in the database, so if it stops halfway the next run carries on. An alert is stored under its person, report and version, so a second copy can’t exist. Adding an outdated answer later makes the alert unread again. The tests stop the job before and after every database call, and everyone still gets exactly one alert.</p>
         <h2>Nothing here can point to a refugee</h2>
         <p>The figures are UNHCR’s published totals for whole countries. Reports have no space for notes, and saved questions can only use words the site knows. It holds no camps, no routes and no refugee’s name, so it can’t leak them.</p>
       </div>

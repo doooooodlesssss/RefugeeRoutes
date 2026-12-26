@@ -56,7 +56,7 @@ export async function changeRole(visit: Visit, team: string, member: string) {
   const [changed] = await db.batch<{ role: Role }>([
     db.prepare(`UPDATE members SET role = ? WHERE team = ? AND account = ? AND ${IS_OWNER} AND (? = 'owner' OR role <> 'owner' OR ${OTHER_OWNER}) RETURNING role`).bind(role, team, member, team, account, role),
     // Someone who stops being an owner may still hold links they made, so those stop working.
-    db.prepare("DELETE FROM invites WHERE team = ? AND ? <> 'owner'").bind(team, role),
+    db.prepare("DELETE FROM invites WHERE team = ?1 AND ?2 <> 'owner' AND EXISTS (SELECT 1 FROM members WHERE team = ?1 AND account = ?3 AND role = ?2)").bind(team, role, member),
   ]);
   if (!changed.results.length) throw LAST_OWNER();
 }
@@ -69,7 +69,8 @@ export async function removeMember(visit: Visit, team: string, member: string) {
   if (!there) throw new Refusal(404, "not_found", "That person isn’t in this team.");
   const [gone] = await db.batch<{ account: string }>([
     db.prepare(`DELETE FROM members WHERE team = ? AND account = ? AND (account = ? OR ${IS_OWNER}) AND (role <> 'owner' OR ${OTHER_OWNER}) RETURNING account`).bind(team, member, account, team, account),
-    db.prepare("DELETE FROM invites WHERE team = ?").bind(team),
+    // Only if they really left.
+    db.prepare("DELETE FROM invites WHERE team = ?1 AND NOT EXISTS (SELECT 1 FROM members WHERE team = ?1 AND account = ?2)").bind(team, member),
   ]);
   if (!gone.results.length) throw LAST_OWNER();
 }

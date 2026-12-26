@@ -81,7 +81,13 @@ describe("signing in", () => {
     const ana = await join("Ana"), start = () => ana.ok<{ options: never }>("POST", "passkey/begin", { purpose: "signin" });
     const response = await ana.device.get((await start()).options);
     expect((await ana.call("POST", "passkey/finish", { response })).status).toBe(200);
+    // Apple's passkeys don't count how often they're used, so the count can't be what stops a replay.
+    sqlite.exec("UPDATE passkeys SET counter = 0");
     expect((await ana.call("POST", "passkey/finish", { response })).body.error).toBe("too_late");
+    // Nor can someone change what a challenge was for, or make their own.
+    const [mine, theirs] = [(await start()).options as { challenge: string }, { challenge: btoa(`${"0".repeat(64)}{}`).replace(/=+$/, "") }];
+    const altered = btoa(atob(mine.challenge.replace(/-/g, "+").replace(/_/g, "/")).replace("signin", "confirm")).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    for (const challenge of [altered, theirs.challenge]) expect((await ana.call("POST", "passkey/finish", { response: await ana.device.get({ ...mine, challenge } as never) })).body.error).toBe("too_late");
     const late = await ana.device.get((await start()).options);
     minutes(6);
     expect((await ana.call("POST", "passkey/finish", { response: late })).body.error).toBe("too_late");
@@ -132,7 +138,7 @@ describe("signing in", () => {
     const ana = await join("Ana"), team = await newTeam(ana), { token } = await ana.ok<{ token: string }>("POST", `teams/${team}/invites`, { role: "viewer" });
     const columns = sqlite.prepare("SELECT name FROM pragma_table_info('accounts')").all().map((c) => c.name);
     expect(columns).toEqual(["id", "name", "recovery", "created_at"]);
-    const everything = JSON.stringify(["accounts", "passkeys", "sessions", "invites", "challenges"].map((t) => sqlite.prepare(`SELECT * FROM ${t}`).all()));
+    const everything = JSON.stringify(["accounts", "passkeys", "sessions", "invites", "used_challenges"].map((t) => sqlite.prepare(`SELECT * FROM ${t}`).all()));
     for (const secret of [ana.code, ana.code.replaceAll("-", ""), ana.cookie.split("=")[1], token]) { expect(secret.length).toBeGreaterThan(20); expect(everything).not.toContain(secret); }
     for (const name of ["a@b.org", "+49 170 1234567", "0 1 2 3 4 5", "www/x", "<b>", "", " ", "x".repeat(41), "a\u202Eb", 5]) expect((await new Person().call("POST", "passkey/begin", { purpose: "new", name })).status, String(name)).toBe(422);
     expect((await new Person().call("POST", "passkey/begin", { purpose: "new", name: "Zoë O’Neill-محمد 2" })).status).toBe(200);
