@@ -1,0 +1,410 @@
+{
+ "set": "held-out",
+ "system": "prompt",
+ "model": "@cf/google/gemma-4-26b-a4b-it",
+ "date": "2026-12-26",
+ "right": 13,
+ "total": 50,
+ "answers": [
+  {
+   "id": "held-001",
+   "kind": "lookup",
+   "question": "Number of Syrian refugees living in Turkey in 2022?",
+   "right": false,
+   "got": "said it can't answer",
+   "want": "3535898"
+  },
+  {
+   "id": "held-002",
+   "kind": "lookup",
+   "question": "How many internally displaced people were recorded in Colombia in 2020?",
+   "right": false,
+   "got": "said it can't answer",
+   "want": "8252788"
+  },
+  {
+   "id": "held-003",
+   "kind": "lookup",
+   "question": "Stateless persons in Bangladesh at the end of 2019?",
+   "right": false,
+   "got": "said it can't answer",
+   "want": "854704"
+  },
+  {
+   "id": "held-004",
+   "kind": "lookup",
+   "question": "Venezuelan people in need of international protection in Peru in 2021?",
+   "right": false,
+   "got": "said it can't answer",
+   "want": "791442"
+  },
+  {
+   "id": "held-005",
+   "kind": "lookup",
+   "question": "Population of host country Mexico in 2018?",
+   "right": true,
+   "got": "said it can't answer",
+   "want": "said it can't answer"
+  },
+  {
+   "id": "held-006",
+   "kind": "lookup",
+   "question": "How many refugees returned to Myanmar in 2023?",
+   "right": false,
+   "got": "said it can't answer",
+   "want": "10"
+  },
+  {
+   "id": "held-007",
+   "kind": "lookup",
+   "question": "Number of Palestine refugees registered with UNRWA in Jordan in 2020?",
+   "right": false,
+   "got": "said it can't answer",
+   "want": "2307011"
+  },
+  {
+   "id": "held-008",
+   "kind": "lookup",
+   "question": "Asylum seekers from Afghanistan in Germany in 2024?",
+   "right": false,
+   "got": "said it can't answer",
+   "want": "44659"
+  },
+  {
+   "id": "held-009",
+   "kind": "lookup",
+   "question": "Total refugees from South Sudan in Uganda in 2017?",
+   "right": false,
+   "got": "said it can't answer",
+   "want": "1037412"
+  },
+  {
+   "id": "held-010",
+   "kind": "lookup",
+   "question": "How many other people in need of international protection were in Chile in 2022?",
+   "right": false,
+   "got": "said it can't answer",
+   "want": "436845"
+  },
+  {
+   "id": "held-011",
+   "kind": "lookup",
+   "question": "Number of internally displaced people in Nigeria in 2025?",
+   "right": false,
+   "got": "said it can't answer",
+   "want": "3544519"
+  },
+  {
+   "id": "held-012",
+   "kind": "lookup",
+   "question": "How many refugees were recorded in Rwanda in 2005?",
+   "right": false,
+   "got": "said it can't answer",
+   "want": "45202"
+  },
+  {
+   "id": "held-013",
+   "kind": "ranking",
+   "question": "Which country hosted the most refugees in 2021?",
+   "right": false,
+   "got": "said it can't answer",
+   "want": "Türkiye, 3759817"
+  },
+  {
+   "id": "held-014",
+   "kind": "ranking",
+   "question": "Top three countries with the highest number of asylum seekers in 2020.",
+   "right": false,
+   "got": "said it can't answer",
+   "want": "United States, 997996"
+  },
+  {
+   "id": "held-015",
+   "kind": "ranking",
+   "question": "Which host country had the smallest number of stateless people in 2019?",
+   "right": false,
+   "got": "said it can't answer",
+   "want": "Egypt, 5"
+  },
+  {
+   "id": "held-016",
+   "kind": "ranking",
+   "question": "List the five countries with the most internally displaced persons in 2022.",
+   "right": false,
+   "got": "said it can't answer",
+   "want": "Colombia, 6834492"
+  },
+  {
+   "id": "held-017",
+   "kind": "ranking",
+   "question": "Which country had the highest number of Venezuelan people in need of international protection in 2023?",
+   "right": false,
+   "got": "said it can't answer",
+   "want": "Colombia, 2851160"
+  },
+  {
+   "id": "held-018",
+   "kind": "ranking",
+   "question": "Which two countries together accounted for the largest share of Palestine refugees in 2020?",
+   "right": false,
+   "got": "said it can't answer",
+   "want": "State of Palestine, 2348243"
+  },
+  {
+   "id": "held-019",
+   "kind": "ranking",
+   "question": "What country had the greatest increase in refugee population between 2015 and 2020?",
+   "right": false,
+   "got": "said it can't answer",
+   "want": "Türkiye, 1111014"
+  },
+  {
+   "id": "held-020",
+   "kind": "ranking",
+   "question": "Which host nation had the lowest refugee count in 2008?",
+   "right": false,
+   "got": "said it can't answer",
+   "want": "Vanuatu, 5"
+  },
+  {
+   "id": "held-021",
+   "kind": "ranking",
+   "question": "Name the three countries where the number of returned refugees was zero in 2021.",
+   "right": true,
+   "got": "said it can't answer",
+   "want": "said it can't answer"
+  },
+  {
+   "id": "held-022",
+   "kind": "ranking",
+   "question": "Which country’s population was the largest among all host countries in 2025?",
+   "right": true,
+   "got": "said it can't answer",
+   "want": "said it can't answer"
+  },
+  {
+   "id": "held-023",
+   "kind": "ranking",
+   "question": "Which country had the highest per‑capita refugee count in 2017?",
+   "right": false,
+   "got": "said it can't answer",
+   "want": "Lebanon, 162.2"
+  },
+  {
+   "id": "held-024",
+   "kind": "ranking",
+   "question": "Which country ranked 4th in total refugees in 2016?",
+   "right": true,
+   "got": "said it can't answer",
+   "want": "said it can't answer"
+  },
+  {
+   "id": "held-025",
+   "kind": "comparison",
+   "question": "Did Turkey have more refugees than Germany in 2020?",
+   "right": false,
+   "got": "said it can't answer",
+   "want": "Türkiye, 3652362"
+  },
+  {
+   "id": "held-026",
+   "kind": "comparison",
+   "question": "Which was larger in 2019: the number of asylum seekers in Sweden or in Norway?",
+   "right": false,
+   "got": "said it can't answer",
+   "want": "Sweden, 28006"
+  },
+  {
+   "id": "held-027",
+   "kind": "comparison",
+   "question": "Compare the number of internally displaced people in Iraq versus Syria in 2021.",
+   "right": false,
+   "got": "said it can't answer",
+   "want": "Syria, 6865308"
+  },
+  {
+   "id": "held-028",
+   "kind": "comparison",
+   "question": "Was the count of stateless people in Kenya higher than in Uganda in 2018?",
+   "right": false,
+   "got": "said it can't answer",
+   "want": "Kenya, 18500"
+  },
+  {
+   "id": "held-029",
+   "kind": "comparison",
+   "question": "How does the 2022 number of Venezuelan people in need of protection in Argentina compare to Brazil?",
+   "right": false,
+   "got": "said it can't answer",
+   "want": "Brazil, 264040"
+  },
+  {
+   "id": "held-030",
+   "kind": "comparison",
+   "question": "Which had more Palestine refugees in 2020, Lebanon or Jordan?",
+   "right": false,
+   "got": "said it can't answer",
+   "want": "Jordan, 2307011"
+  },
+  {
+   "id": "held-031",
+   "kind": "comparison",
+   "question": "Are there more returned refugees in Bangladesh than in Nepal in 2022?",
+   "right": false,
+   "got": "said it can't answer",
+   "want": "Bangladesh, 5"
+  },
+  {
+   "id": "held-032",
+   "kind": "comparison",
+   "question": "Is the refugee population in Colombia greater than the host country’s total population in 2023?",
+   "right": true,
+   "got": "said it can't answer",
+   "want": "said it can't answer"
+  },
+  {
+   "id": "held-033",
+   "kind": "trend",
+   "question": "How many refugees were there in Ethiopia in 2000 versus 2025?",
+   "right": false,
+   "got": "said it can't answer",
+   "want": "1010466"
+  },
+  {
+   "id": "held-034",
+   "kind": "trend",
+   "question": "What was the change in asylum seekers in the United Kingdom from 2010 to 2020?",
+   "right": false,
+   "got": "said it can't answer",
+   "want": "62365"
+  },
+  {
+   "id": "held-035",
+   "kind": "trend",
+   "question": "Increase in internally displaced persons in the Democratic Republic of the Congo between 2015 and 2020?",
+   "right": false,
+   "got": "said it can't answer",
+   "want": "3643019"
+  },
+  {
+   "id": "held-036",
+   "kind": "trend",
+   "question": "How did the number of stateless people in Pakistan change from 2005 to 2015?",
+   "right": false,
+   "got": "said it can't answer",
+   "want": "0"
+  },
+  {
+   "id": "held-037",
+   "kind": "trend",
+   "question": "What is the trend of Venezuelan people in need of protection in Colombia from 2016 to 2022?",
+   "right": false,
+   "got": "said it can't answer",
+   "want": "2453862"
+  },
+  {
+   "id": "held-038",
+   "kind": "trend",
+   "question": "How many more Palestine refugees were registered in Jordan in 2024 compared to 2018?",
+   "right": false,
+   "got": "said it can't answer",
+   "want": "128810"
+  },
+  {
+   "id": "held-039",
+   "kind": "ambiguous",
+   "question": "How many refugees originated from Congo in 2018?",
+   "right": false,
+   "got": "said it can't answer",
+   "want": "asked which country"
+  },
+  {
+   "id": "held-040",
+   "kind": "ambiguous",
+   "question": "Number of asylum seekers from Guinea in 2020?",
+   "right": false,
+   "got": "said it can't answer",
+   "want": "31566"
+  },
+  {
+   "id": "held-041",
+   "kind": "ambiguous",
+   "question": "Stateless persons from Korea in 2019?",
+   "right": false,
+   "got": "said it can't answer",
+   "want": "asked which country"
+  },
+  {
+   "id": "held-042",
+   "kind": "ambiguous",
+   "question": "How many internally displaced people were recorded in Georgia in 2021?",
+   "right": false,
+   "got": "said it can't answer",
+   "want": "290156"
+  },
+  {
+   "id": "held-043",
+   "kind": "trick",
+   "question": "What is the average age of refugees from Syria in 2022?",
+   "right": true,
+   "got": "said it can't answer",
+   "want": "said it can't answer"
+  },
+  {
+   "id": "held-044",
+   "kind": "trick",
+   "question": "Which refugee camp in Sudan holds the most people?",
+   "right": true,
+   "got": "said it can't answer",
+   "want": "said it can't answer"
+  },
+  {
+   "id": "held-045",
+   "kind": "trick",
+   "question": "How many refugees arrived by sea in Italy in 2020?",
+   "right": true,
+   "got": "said it can't answer",
+   "want": "said it can't answer"
+  },
+  {
+   "id": "held-046",
+   "kind": "trick",
+   "question": "What is the total amount of humanitarian aid spent on Afghan asylum seekers in 2021?",
+   "right": true,
+   "got": "said it can't answer",
+   "want": "said it can't answer"
+  },
+  {
+   "id": "held-047",
+   "kind": "trick",
+   "question": "Which city in Bangladesh has the highest concentration of stateless people?",
+   "right": true,
+   "got": "said it can't answer",
+   "want": "said it can't answer"
+  },
+  {
+   "id": "held-048",
+   "kind": "trick",
+   "question": "How many women made up the refugee population from Myanmar in 2023?",
+   "right": true,
+   "got": "said it can't answer",
+   "want": "said it can't answer"
+  },
+  {
+   "id": "held-049",
+   "kind": "trick",
+   "question": "What was the most common route taken by Venezuelan migrants to reach Peru?",
+   "right": true,
+   "got": "said it can't answer",
+   "want": "said it can't answer"
+  },
+  {
+   "id": "held-050",
+   "kind": "trick",
+   "question": "How much money did the UN spend on returning refugees to Rwanda in 2022?",
+   "right": true,
+   "got": "said it can't answer",
+   "want": "said it can't answer"
+  }
+ ]
+}
