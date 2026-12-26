@@ -42,7 +42,8 @@ const unhcr = new Map(read("countries").map((c) => [c.iso, c]));
 const atlas = new Map(worldCountries.map((c) => [c.cca3, c]));
 function countryIndex(iso, name) {
   if (!index.has(iso)) {
-    const place = atlas.get(iso);
+    // UNHCR uses UNK for "unknown". The atlas uses the same code for Kosovo, so don't look it up.
+    const place = iso === "UNK" ? null : atlas.get(iso);
     index.set(iso, countries.length);
     countries.push({
       iso,
