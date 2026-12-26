@@ -11,6 +11,8 @@ import { AboutView } from "./views/AboutView.tsx";
 
 // Most visitors never sign in, so this part only loads when it is needed.
 const DeskPages = lazy(() => import("./views/DeskView.tsx"));
+const AlertBar = lazy(() => import("./components/Alerts.tsx"));
+const mayBeSignedIn = () => { try { return localStorage.getItem("signed-in") === "1"; } catch { return false; } };
 const DESK: readonly View[] = ["desk", "report", "team", "join", "shared"];
 
 const PAGES: [View, string][] = [["map", "Map"], ["carry", "Who carries the most"], ["changes", "Changes"], ["scorecard", "Scorecard"], ["desk", "Reports"], ["about", "About"]];
@@ -59,6 +61,7 @@ function Loaded({ data }: { data: Dataset }) {
           </nav>
         </div>
       </header>
+      {mayBeSignedIn() && <Suspense><AlertBar view={state.view} /></Suspense>}
       <main id="main" className="container" tabIndex={-1}>
         {state.view === "map" && <MapView data={data} names={names} state={state} change={change} />}
         {state.view === "carry" && <CarryView data={data} state={state} change={change} />}

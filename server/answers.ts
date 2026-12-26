@@ -1,8 +1,8 @@
 // Saves an answer once, with everything needed to check it later, and reads it back.
-import { headline, sourceOf, type Row } from "../shared/answer.ts";
+import { headline, sourceOf, type Answer, type Row } from "../shared/answer.ts";
 import { MAX_QUESTION } from "../shared/prompt.ts";
 import type { Query, RawQuery } from "../shared/query.ts";
-import { answerFrom, findVersion, type Database } from "./stored.ts";
+import { answerFrom, findVersion, type Database, type Version } from "./stored.ts";
 
 export type SavedAnswer = {
   id: string; question: string; sentence: string; figure: number; unit: string; rows: Row[]; notes: string[];
@@ -51,7 +51,11 @@ export async function saveAnswer(db: Database, input: unknown, now = new Date())
   // The figure is worked out here. Nothing the browser says about it is used.
   const answered = await answerFrom(db, version, names, raw as RawQuery, question);
   if (!("answer" in answered)) return no(422, "no_answer", "This question has no answer to save.");
-  const { query, answer } = answered;
+  return storeAnswer(db, version, question, answered.query, answered.answer, now);
+}
+
+/** Writes down an answer the server has worked out. */
+export async function storeAnswer(db: Database, version: Version, question: string, query: Query, answer: Answer, now: Date): Promise<Outcome> {
   const row = headline(query, answer);
   if (!row) return no(422, "no_answer", "This question has no figure to save.");
 

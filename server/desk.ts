@@ -1,5 +1,6 @@
 // The signed-in part of the site: one table of addresses, and the checks every request goes through.
 import * as accounts from "./accounts.ts";
+import * as alerts from "./alerts.ts";
 import * as reports from "./reports.ts";
 import type { Database } from "./stored.ts";
 import * as teams from "./teams.ts";
@@ -31,6 +32,9 @@ const ROUTES: [method: string, path: string, work: Work][] = [
   ["PUT", "reports/:id", reports.update],
   ["DELETE", "reports/:id", reports.remove],
   ["POST", "reports/:id/share", reports.share],
+  ["POST", "reports/:id/refresh", reports.refresh],
+  ["GET", "alerts", alerts.list],
+  ["POST", "alerts/:id/read", alerts.markRead],
   ["GET", "shared/:id", reports.readShared],
 ];
 const MATCHERS = ROUTES.map(([method, path, work]) => ({ method, work, pattern: new RegExp(`^${path.replace(/:(\w+)/g, "(?<$1>[\\w-]{1,1400})")}$`) }));

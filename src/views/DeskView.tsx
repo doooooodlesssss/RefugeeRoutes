@@ -1,15 +1,15 @@
 // Everything behind sign-in: your reports, your teams, your account, one team, one report, and invitations.
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import type { Me } from "../../server/accounts.ts";
-import type { Report, SharedReport } from "../../server/reports.ts";
+import type { Report, ReportAnswer, SharedReport } from "../../server/reports.ts";
 import type { Team } from "../../server/teams.ts";
 import type { Role } from "../../server/visit.ts";
-import type { SavedAnswer } from "../../server/answers.ts";
 import type { Dataset } from "../../shared/data.ts";
+import { AlertList } from "../components/Alerts.tsx";
 import { Confirm } from "../components/Confirm.tsx";
 import { CopyLink } from "../components/CopyLink.tsx";
 import { RecoveryCode, SignIn } from "../components/SignIn.tsx";
-import { call, passkey, useAction, useDesk, type DeskError } from "../desk.ts";
+import { call, passkey, rememberSignIn, useAction, useDesk, type DeskError } from "../desk.ts";
 import type { SetState, State } from "../state.ts";
 
 const ROLES: Record<Role, string> = { owner: "Owner", editor: "Editor", viewer: "Viewer" };
@@ -33,6 +33,7 @@ function Closed({ error, reload }: { error: DeskError; reload: () => void }) {
 
 function Desk({ change }: Go) {
   const { data: me, error, reload } = useDesk<Me>("me");
+  useEffect(() => { if (me) rememberSignIn(me.account !== null); }, [me]);
   if (error) return <Closed error={error} reload={reload} />;
   if (!me) return <Loading />;
   if (!me.account) return (
@@ -54,6 +55,7 @@ function SignedIn({ me, reload, change }: Go & { me: Me; reload: () => Promise<v
   return (
     <>
       <div className="headline"><div><h1>Your reports</h1></div></div>
+      <AlertList />
       <section>
         {me.reports.length === 0 ? <p>No reports yet. Start one here, then open a saved answer and add it.</p> : (
           <table className="desk-table">
@@ -219,6 +221,7 @@ function ReportPage({ id, data, change }: Go & { id: string; data: Dataset }) {
       <ol className="report">{report.answers.map((a, i) => (
         <li key={a.id}><Entry answer={a} data={data} />
           {report.canEdit && <div className="answer-actions">
+            {a.revised && <button type="button" className="btn" disabled={busy} aria-label={`Use the new figure: ${a.question}`} onClick={() => run(async () => { await call("POST", `reports/${id}/refresh`, { answer: a.id, stamp: report.stamp }); await reload(); })}>Use the new figure</button>}
             {i > 0 && <button type="button" className="link" disabled={busy} aria-label={`Move up: ${a.question}`} onClick={() => move(i, i - 1)}>Move up</button>}
             {i < ids.length - 1 && <button type="button" className="link" disabled={busy} aria-label={`Move down: ${a.question}`} onClick={() => move(i, i + 1)}>Move down</button>}
             <button type="button" className="link" disabled={busy} aria-label={`Take out: ${a.question}`} onClick={() => save({ answers: ids.filter((x) => x !== a.id) })}>Take out</button>
@@ -242,12 +245,14 @@ function Shared({ id, data }: { id: string; data: Dataset }) {
   );
 }
 
-function Entry({ answer, data }: { answer: SavedAnswer; data: Dataset }) {
+function Entry({ answer, data }: { answer: ReportAnswer; data: Dataset }) {
   return (
     <>
       <h2>{answer.question}</h2>
       <p className="answer-line">{answer.sentence}</p>
       {answer.notes.map((note) => <p key={note} className="answer-note">{note}</p>)}
+      {answer.revised && <div className="revised"><p><strong>The figure has changed since this was saved.</strong> In version {answer.revised.version}: {answer.revised.sentence}</p></div>}
+      {answer.unchecked && <p className="answer-note">This figure couldn’t be compared with version {answer.unchecked}, so check it before you use it.</p>}
       <p className="source">{answer.source} Version {answer.version}{data.version > answer.version && ` (the site is now on version ${data.version})`}. <a href={`?view=answer&answer=${answer.id}`}>See the rows behind this</a></p>
     </>
   );

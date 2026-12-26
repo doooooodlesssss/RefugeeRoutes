@@ -253,7 +253,7 @@ describe("reports", () => {
     for (const title of ["Ahmed in Germany", "ahmed", "Syria 01701234567", "Syria a@b.org", "https://x.example", "Case of a girl aged nine", "<i>Syria</i>", "", "refugees ".repeat(20)]) expect((await ana.call("POST", "reports", { title })).status, title).toBe(422);
     for (const title of ["Refugee briefing", "Quarterly update: Sudan and Chad", "Who hosts the most refugees?"]) await ana.ok("POST", "reports", { title });
     const columns = ["reports", "report_answers"].flatMap((t) => sqlite.prepare(`SELECT name FROM pragma_table_info('${t}')`).all().map((c) => c.name));
-    expect(columns).toEqual(["id", "owner", "team", "title", "share", "stamp", "updated_at", "report", "position", "answer"]);
+    expect(columns).toEqual(["id", "owner", "team", "title", "share", "stamp", "updated_at", "checked", "report", "position", "answer"]);
   });
   it("can only hold saved answers, each once, up to 50", async () => {
     const ana = await join("Ana"), attempt = async (list: unknown) => (await ana.call("POST", "reports", { title: "Syria", answers: list })).status;

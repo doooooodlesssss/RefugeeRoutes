@@ -1,11 +1,15 @@
 // Reports: a title and saved answers, in order. A report belongs to one person or one team.
-import { ANSWER_COLUMNS, toAnswer, type SavedAnswer, type StoredAnswer } from "./answers.ts";
-import { findVersion, type Database } from "./stored.ts";
+import { runQuery } from "../shared/answer.ts";
+import { MAX_ATTEMPTS, printed, whatChanged } from "./alerts.ts";
+import { ANSWER_COLUMNS, storeAnswer, toAnswer, type SavedAnswer, type StoredAnswer } from "./answers.ts";
+import { findVersion, readVersion, runOn, type Database } from "./stored.ts";
 import { Refusal, secret, signedIn, type Role, type Visit } from "./visit.ts";
 
 const MAX_REPORTS = 200, MAX_ANSWERS = 50, MAX_TITLE = 100;
 export type ReportSummary = { id: string; title: string; team: string | null; shared: boolean; canEdit: boolean; answers: number; updated_at: string };
-export type SharedReport = { title: string; updated_at: string; answers: SavedAnswer[] };
+/** revised is what the figure says now, if UNHCR has changed it. unchecked is a version it couldn't be compared with. */
+export type ReportAnswer = SavedAnswer & { revised: { version: number; sentence: string } | null; unchecked: number | null };
+export type SharedReport = { title: string; updated_at: string; answers: ReportAnswer[] };
 export type Report = SharedReport & { id: string; team: { id: string; name: string } | null; share: string | null; stamp: string; canEdit: boolean; canDelete: boolean };
 
 /** Goes into every write, so access lost a moment ago is already lost. Takes the account twice. */
@@ -32,9 +36,16 @@ async function access(visit: Visit, id: string, needs?: "edit" | "delete"): Prom
   return { ...row, account: account.id };
 }
 
-async function answersIn(db: Database, report: string): Promise<SavedAnswer[]> {
-  const { results } = await db.prepare(`SELECT ${ANSWER_COLUMNS} FROM report_answers JOIN answers ON answers.id = report_answers.answer JOIN versions ON versions.id = answers.version WHERE report_answers.report = ? ORDER BY report_answers.position`).bind(report).all<StoredAnswer>();
-  return results.map(toAnswer);
+async function answersIn(db: Database, report: string): Promise<ReportAnswer[]> {
+  const { results } = await db.prepare(`SELECT ${ANSWER_COLUMNS},
+      (SELECT json_object('version', version, 'after', after) FROM revisions WHERE report = report_answers.report AND answer = answers.id ORDER BY version DESC LIMIT 1) AS revised,
+      (SELECT max(version) FROM checks WHERE answer = answers.id AND changed IS NULL AND attempts >= ${MAX_ATTEMPTS} AND version = (SELECT max(id) FROM versions)) AS unchecked
+    FROM report_answers JOIN answers ON answers.id = report_answers.answer JOIN versions ON versions.id = answers.version WHERE report_answers.report = ? ORDER BY report_answers.position`).bind(report).all<StoredAnswer & { revised: string | null; unchecked: number | null }>();
+  return results.map(({ revised, unchecked, ...row }) => {
+    const answer = toAnswer(row), now = revised ? JSON.parse(revised) as { version: number; after: string } : null, mine = printed(answer);
+    // A figure can be changed and later changed back.
+    return { ...answer, revised: now && now.after !== mine ? { version: now.version, sentence: whatChanged(mine, now.after).after } : null, unchecked };
+  });
 }
 
 export async function read(visit: Visit, id: string): Promise<Report> {
@@ -95,17 +106,39 @@ export async function create(visit: Visit) {
   return { id };
 }
 
+const CHANGED_ELSEWHERE = () => new Refusal(409, "changed", "Someone else changed this report while you had it open. Reload it to see their version.");
+
 export async function update(visit: Visit, id: string) {
   const { db, body } = visit, { account } = await access(visit, id, "edit");
   const title = await readTitle(visit), answers = await readAnswers(visit), stamp = secret(16);
   const [changed] = await db.batch<{ stamp: string }>([
     db.prepare(`UPDATE reports SET title = ?, stamp = ?, updated_at = ? WHERE id = ? AND stamp = ? AND ${CAN_EDIT} RETURNING stamp`).bind(title, stamp, visit.now.toISOString(), id, String(body.stamp), account, account),
-    // These two only do anything if the line above did.
+    // These only do anything if the line above did. A report with something new in it is checked again.
+    db.prepare("UPDATE reports SET checked = 0 WHERE id = ?1 AND stamp = ?2 AND EXISTS (SELECT 1 FROM json_each(?3) WHERE value NOT IN (SELECT answer FROM report_answers WHERE report = ?1))").bind(id, stamp, answers),
     db.prepare("DELETE FROM report_answers WHERE report = ? AND EXISTS (SELECT 1 FROM reports WHERE id = ? AND stamp = ?)").bind(id, id, stamp),
     db.prepare(FILL).bind(answers, id, stamp),
   ]);
-  if (!changed.results.length) throw new Refusal(409, "changed", "Someone else changed this report while you had it open. Reload it to see their version.");
+  if (!changed.results.length) throw CHANGED_ELSEWHERE();
   return { stamp };
+}
+
+/** Swaps a revised answer for the same question answered from the newest figures. The old answer keeps its page. */
+export async function refresh(visit: Visit, id: string) {
+  const { db, body, now } = visit, { account } = await access(visit, id, "edit");
+  const old = await db.prepare("SELECT answers.id, answers.question, answers.query FROM report_answers JOIN answers ON answers.id = report_answers.answer WHERE report_answers.report = ? AND answers.id = ?").bind(id, String(body.answer)).first<{ id: string; question: string; query: string }>();
+  if (!old) throw new Refusal(404, "not_found", "That answer isn’t in this report.");
+  const latest = await db.prepare("SELECT max(id) AS id FROM versions").first<{ id: number }>();
+  const version = (await readVersion(db, latest!.id))!, query = JSON.parse(old.query) as SavedAnswer["query"];
+  const saved = await storeAnswer(db, version, old.question, query, await runOn(db, version, (data) => runQuery(query, data)), now);
+  if (!("id" in saved.body)) throw new Refusal(saved.status, saved.body.error, saved.body.message);
+  const stamp = secret(16), fresh = saved.body.id;
+  const [changed] = await db.batch<{ stamp: string }>([
+    db.prepare(`UPDATE reports SET stamp = ?, updated_at = ? WHERE id = ? AND stamp = ? AND ${CAN_EDIT} RETURNING stamp`).bind(stamp, now.toISOString(), id, String(body.stamp), account, account),
+    // If the new answer is already in the report, the old one is only taken out.
+    db.prepare("DELETE FROM report_answers WHERE report = ?1 AND answer = ?2 AND ?2 <> ?3 AND EXISTS (SELECT 1 FROM report_answers WHERE report = ?1 AND answer = ?3) AND EXISTS (SELECT 1 FROM reports WHERE id = ?1 AND stamp = ?4)").bind(id, old.id, fresh, stamp),
+    db.prepare("UPDATE report_answers SET answer = ?3 WHERE report = ?1 AND answer = ?2 AND EXISTS (SELECT 1 FROM reports WHERE id = ?1 AND stamp = ?4)").bind(id, old.id, fresh, stamp),
+  ]);
+  if (!changed.results.length) throw CHANGED_ELSEWHERE();
 }
 
 export async function remove(visit: Visit, id: string) {
