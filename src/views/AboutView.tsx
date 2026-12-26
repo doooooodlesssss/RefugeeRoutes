@@ -32,7 +32,7 @@ export function AboutView({ data }: { data: Dataset }) {
           <li>It stops at country level. There are no camps, border crossings or live locations.</li>
         </ul>
         <h2>How a question gets answered</h2>
-        <p>An AI model turns your question into a small query, and that’s all it does. Code then checks the query: the countries and years must match the ones you typed, and an unclear name like “Congo” gets a question back. Only then does it run on the data. The model never sees or writes a figure.</p>
+        <p>An AI model turns your question into a small query, and that’s all it does. Code then checks the query: the countries and years must match the ones you typed, and an unclear name like “Congo” gets a question back. Only then does it run on the data. The model never sees or writes a figure. <a href="?view=design">How it’s built</a> explains the other choices.</p>
         <p>When the AI isn’t available, fixed rules read the question instead. The answer always says which one was used.</p>
       </div>
       {forecast && <section className="detail">
@@ -46,7 +46,7 @@ export function AboutView({ data }: { data: Dataset }) {
       </section>}
       <section className="detail">
         <h2>What an account stores</h2>
-        <p>The name you type, the public half of your passkey, and your teams and reports. There’s no email, password or phone number, and the site doesn’t save IP addresses. The secret half of a passkey never leaves your devices.</p>
+        <p>The name you type, the public half of your passkey, and your teams and reports. There’s no email, password or phone number, and the site doesn’t save IP addresses. To limit how much one visitor can use, it counts a scrambled form that can’t be traced once the day ends. The secret half of a passkey never leaves your devices.</p>
         <p>A report holds a title and saved answers. It has no space for notes, because a leaked note about one refugee could put them in danger. Deleting your account deletes your own reports and their links. Reports you made for a team stay with the team.</p>
       </section>
       {bench && <section className="detail">

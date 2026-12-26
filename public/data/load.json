@@ -1,0 +1,106 @@
+{
+ "measured": "2026-12-26",
+ "site": "https://refugee-routes.pages.dev",
+ "seconds": 8,
+ "results": [
+  {
+   "name": "Open the site",
+   "what": "The page itself, sent from Cloudflare's network",
+   "perSecond": 10,
+   "reached": 10,
+   "requests": 80,
+   "failed": 0,
+   "middle": 38,
+   "slow": 124,
+   "slowest": 178
+  },
+  {
+   "name": "Open the site",
+   "what": "The page itself, sent from Cloudflare's network",
+   "perSecond": 50,
+   "reached": 50,
+   "requests": 400,
+   "failed": 0,
+   "middle": 27,
+   "slow": 116,
+   "slowest": 188
+  },
+  {
+   "name": "Open the site",
+   "what": "The page itself, sent from Cloudflare's network",
+   "perSecond": 100,
+   "reached": 100,
+   "requests": 800,
+   "failed": 0,
+   "middle": 27,
+   "slow": 117,
+   "slowest": 146
+  },
+  {
+   "name": "Read a saved answer",
+   "what": "One lookup in the database",
+   "perSecond": 10,
+   "reached": 10,
+   "requests": 80,
+   "failed": 0,
+   "middle": 122,
+   "slow": 243,
+   "slowest": 268
+  },
+  {
+   "name": "Read a saved answer",
+   "what": "One lookup in the database",
+   "perSecond": 50,
+   "reached": 50,
+   "requests": 400,
+   "failed": 0,
+   "middle": 126,
+   "slow": 260,
+   "slowest": 313
+  },
+  {
+   "name": "Read a saved answer",
+   "what": "One lookup in the database",
+   "perSecond": 100,
+   "reached": 100,
+   "requests": 800,
+   "failed": 0,
+   "middle": 115,
+   "slow": 235,
+   "slowest": 291
+  },
+  {
+   "name": "Work out an answer",
+   "what": "The server reads the figures and works out the answer from scratch",
+   "perSecond": 10,
+   "reached": 10,
+   "requests": 80,
+   "failed": 0,
+   "middle": 417,
+   "slow": 617,
+   "slowest": 727
+  },
+  {
+   "name": "Work out an answer",
+   "what": "The server reads the figures and works out the answer from scratch",
+   "perSecond": 50,
+   "reached": 50,
+   "requests": 400,
+   "failed": 0,
+   "middle": 426,
+   "slow": 574,
+   "slowest": 711
+  },
+  {
+   "name": "Work out an answer",
+   "what": "The server reads the figures and works out the answer from scratch",
+   "perSecond": 100,
+   "reached": 100,
+   "requests": 800,
+   "failed": 0,
+   "middle": 424,
+   "slow": 569,
+   "slowest": 633
+  }
+ ]
+}

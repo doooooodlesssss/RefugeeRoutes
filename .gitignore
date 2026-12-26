@@ -10,3 +10,4 @@ pipeline/.cache/
 pipeline/.out/
 .hallmark/
 .vite/
+test-results/
