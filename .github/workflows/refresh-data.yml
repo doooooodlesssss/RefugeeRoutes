@@ -20,17 +20,20 @@ jobs:
       - run: npm ci
       - run: npm run data:update
       - run: npm test
-      - name: Open a pull request if the totals changed
+      - name: Open a pull request if the figures changed
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if node pipeline/changed.mjs; then
-            branch="data/$(date -u +%Y-%m-%d)"
+          # A new version is only saved when a figure changed.
+          if [ -n "$(git status --porcelain public/data/versions)" ]; then
+            # One branch, so there is never more than one update waiting, and never two with the same version number.
+            branch="data/update"
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git switch -c "$branch"
             git add data public/data
             git commit -m "Update UNHCR data"
             git push --force origin "$branch"
-            gh pr create --head "$branch" --title "Update UNHCR data" --body "UNHCR's figures changed. Every check in pipeline/check.mjs passed. Look over the totals in data/manifest.json before merging."
+            if [ -n "$(gh pr list --head "$branch" --state open --json number --jq '.[].number')" ]; then exit 0; fi
+            gh pr create --base main --head "$branch" --title "Update UNHCR data" --body "UNHCR's figures changed. Every check in pipeline/check.mjs passed. The newest file ending in .changes.json, in public/data/versions, lists each one. Look it over before merging, then publish the site."
           fi

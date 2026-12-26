@@ -1,6 +1,7 @@
 // Compares the built files with UNHCR's own totals and its published report.
 // With --publish, copies them into the site only if every check passes.
-import { copyFileSync, existsSync, mkdirSync, readFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { saveVersion } from "./versions.mjs";
 
 const json = (path) => JSON.parse(readFileSync(new URL(path, import.meta.url), "utf8"));
 const data = json("./.out/refugees.json");
@@ -32,11 +33,15 @@ for (const official of json("./.cache/totals.json")) {
 
 const published = manifest.totals[PUBLISHED.year];
 const round = (n) => Math.round(n / 1e5) / 10;
+// The report never changes, but UNHCR keeps correcting the figures. Once a year has been published
+// here, a correction may move it away from the report, up to the limit above.
+const seenBefore = previous !== null && previous.to >= PUBLISHED.year;
+const matches = (n, want) => round(n) === want || (seenBefore && Math.abs(n / 1e6 / want - 1) <= LARGEST_REVISION);
 for (const [measure, want] of Object.entries(PUBLISHED.millions)) {
-  check(round(published[measure]) === want, `${PUBLISHED.year} ${measure}: ${round(published[measure])}M, the report says ${want}M`);
+  check(matches(published[measure], want), `${PUBLISHED.year} ${measure}: ${round(published[measure])}M, the report says ${want}M`);
 }
-const combined = round(published.refugees + published.oip + published.unrwa);
-check(combined === PUBLISHED.combined, `${PUBLISHED.year} refugees, OIP and UNRWA: ${combined}M, the report says ${PUBLISHED.combined}M`);
+const combined = published.refugees + published.oip + published.unrwa;
+check(matches(combined, PUBLISHED.combined), `${PUBLISHED.year} refugees, OIP and UNRWA: ${round(combined)}M, the report says ${PUBLISHED.combined}M`);
 
 for (let y = data.from; y <= data.to; y++) check(manifest.totals[y]?.refugees > 0, `${y} has no refugees`);
 check(data.series.every((s) => s.slice(4).every((v) => Number.isInteger(v) && v >= 0)), "A value is negative or not a whole number");
@@ -60,8 +65,12 @@ if (failures.length) {
 }
 console.log(`All ${passed} checks passed.`);
 if (process.argv.includes("--publish")) {
-  mkdirSync(new URL("../public/data/", import.meta.url), { recursive: true });
-  copyFileSync(new URL("./.out/refugees.json", import.meta.url), new URL("../public/data/refugees.json", import.meta.url));
-  for (const f of ["population.csv.gz", "manifest.json"]) copyFileSync(new URL(`./.out/${f}`, import.meta.url), new URL(`../data/${f}`, import.meta.url));
-  console.log("Published to public/data and data.");
+  const live = new URL("../public/data/", import.meta.url), record = new URL("../data/", import.meta.url);
+  for (const folder of [live, record]) mkdirSync(folder, { recursive: true });
+  const { id, isNew, summary } = saveVersion(new URL("versions/", live), data, (versioned) => {
+    writeFileSync(new URL("refugees.json", live), JSON.stringify(versioned));
+    for (const f of ["population.csv.gz", "manifest.json"]) copyFileSync(new URL(`./.out/${f}`, import.meta.url), new URL(f, record));
+  });
+  console.log(isNew ? `Published version ${id}.` : `No figure changed. Still version ${id}.`);
+  if (summary) console.log(`${summary.revised} revised, ${summary.added} added, ${summary.removed} removed, ${summary.newFigures} for new years, ${summary.context} population or income.`);
 }

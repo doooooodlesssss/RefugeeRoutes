@@ -17,6 +17,7 @@ export type RawDataset = {
   from: number;
   to: number;
   fetched: string;
+  version: number;
   measures: string[];
   reportedSince: Record<string, number>;
   countries: Country[];
@@ -38,6 +39,8 @@ export class Dataset {
   readonly from: number;
   readonly to: number;
   readonly fetched: string;
+  /** Which saved version of the figures this is. */
+  readonly version: number;
   readonly countries: Map<string, Country>;
   readonly reportedSince: Record<Measure, number>;
   private readonly pairs = new Map<Measure, Pair[]>();
@@ -50,6 +53,7 @@ export class Dataset {
     this.from = raw.from;
     this.to = raw.to;
     this.fetched = raw.fetched;
+    this.version = raw.version;
     this.countries = new Map(raw.countries.map((c) => [c.iso, c]));
     this.reportedSince = raw.reportedSince as Record<Measure, number>;
     this.residentTable = raw.residents;

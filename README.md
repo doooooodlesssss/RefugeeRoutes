@@ -62,6 +62,8 @@ Both AI rows use Gemma 4 26B on Cloudflare Workers AI. It replaced Llama 3.1 8B,
 
 119,647 rows from UNHCR's public API, covering 8,975 pairs of countries. `npm run data:update` downloads it, rebuilds it and runs 330 checks against UNHCR's own totals and its [Global Trends 2025 report](https://www.unhcr.org/sites/default/files/2026-06/global-trends-report-2025.pdf). If one fails, nothing is published. A monthly job does the same and opens a pull request when figures change.
 
+UNHCR corrects old years, so every version is kept. When any figure differs, the update saves a numbered copy in [`public/data/versions`](public/data/versions) with a list of exactly which figures changed, and what they were before. Each version has a fingerprint of its figures, and the tests check every saved copy against it. A failed check or a run that stops halfway leaves the old version in place. The [Changes page](https://refugee-routes.pages.dev/?view=changes) shows it all.
+
 UNHCR's API also returns mid-year counts labelled as a full year. The download skips them, because comparing June with December would invent a change.
 
 ## Decisions
@@ -89,7 +91,7 @@ npx wrangler pages dev
 
 | Command | What it does |
 |---|---|
-| `npm test` | Tests the data, country names, query checks and answers |
+| `npm test` | Tests the data, saved versions, country names, query checks and answers |
 | `npm run eval` | Scores the question answering |
 | `npm run bench` | Times the queries. Needs MongoDB: `docker run --rm -p 27017:27017 mongo:8` |
 | `npm run data:update` | Downloads, rebuilds and checks the data |
@@ -108,7 +110,7 @@ npx wrangler pages deploy dist --project-name refugee-routes --branch main
 ## Layout
 
 ```
-pipeline/   download, build and check the data
+pipeline/   download, build, check and version the data
 shared/     data, country names, query checks, answers (used by everything below)
 src/        the site
 functions/  the one server function, which asks the AI for a query
