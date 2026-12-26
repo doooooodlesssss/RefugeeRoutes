@@ -32,6 +32,8 @@ Claude, which also helped build this project, set the right answers. They were c
 
 Run this set once. If the system is changed because of what it got wrong, these stop being unseen questions and new ones are needed.
 
+That has now happened. The published 39, 13 and 38 are from the version before the fixes of 26 December 2026, and these 50 must not be re-run as if they were unseen. Some expected answers are also out of date: "which country ranked 4th?" now has a right answer, not a no.
+
 A question looks like this. Country codes are ISO 3-letter codes, and anything left out takes the default in `fullQuery`.
 
 ```json

@@ -2,7 +2,7 @@
 // free AI allowance runs out, and it is a second baseline on the scorecard.
 import type { Measure } from "./data.ts";
 import type { CountryNames } from "./names.ts";
-import type { RawQuery, Reason } from "./query.ts";
+import { askedPlace, type RawQuery, type Reason } from "./query.ts";
 
 const REFUSALS: [Reason, RegExp][] = [
   ["route", /\b(routes?|paths?|travel\w*|journey|cross(ed|ing)?s? (the|into)|boats?|smuggl\w*|mediterranean|darien)\b/i],
@@ -37,6 +37,10 @@ export function rulesQuery(question: string, names: CountryNames, latest: number
     return { ...base, intent: "refuse", reason: "not_in_data" };
   }
 
+  // The rules only answer a question when they know every word in it.
+  if (names.unknown(q, true).length) return { ...base, intent: "refuse", reason: "not_understood" };
+
+  const perResident = /\bper (person|capita|resident|head|1,?000)|\b(for|to|by|relative to|compared (to|with)|given) (its|their|the)?\s*(size|population|residents)\b|\bfor every\b|\bper-capita\b/i.test(q);
   const from: string[] = [], livingIn: string[] = [];
   let previous: string[] | null = null;
   let previousEnd = 0;
@@ -47,7 +51,7 @@ export function rulesQuery(question: string, names: CountryNames, latest: number
     if (/\b(from|fled|fleeing|left|leaving|flee|escaped|out of)\s+(the )?$/i.test(before)) side = from;
     else if (/\b(in|to|into|inside|within|by|across|hosted by)\s+(the )?$/i.test(before) && !(joined && /\bto\s+$/i.test(before))) side = livingIn;
     else if (joined) side = previous!;
-    else if (m.people || /^\s+refugees\b/i.test(after)) side = from;
+    else if (m.people || (!perResident && /^\s+refugees\b/i.test(after))) side = from;
     else if (new RegExp(`^('s)?\\s*(currently |also )?${HOST_VERB.source}`, "i").test(after) || /\b(did|does|do|has|is|was)\s+(the )?$/i.test(before)) side = livingIn;
     else side = group === "idps" || group === "returnedIdps" || group === "stateless" ? livingIn : /'s\s+refugees/i.test(after) ? from : livingIn;
     if (group === "returnedRefugees" && side === livingIn && /\b(to|in)\s+(the )?$/i.test(before)) side = from;
@@ -65,12 +69,11 @@ export function rulesQuery(question: string, names: CountryNames, latest: number
   if (Number.isInteger(spanYears)) [start, end] = [latest - spanYears, null];
   if (/\blast year\b/i.test(q) && !years.length) end = latest;
 
-  const perResident = /\bper (person|capita|resident|head|1,?000)|\b(for|to|by|relative to|compared (to|with)|given) (its|their|the)?\s*(size|population|residents)\b|\bfor every\b|\bper-capita\b/i.test(q);
   const perIncome = /\b(income|wealth|gdp|rich|money)\b/i.test(q);
   const changed = /\b(change[ds]?|gr[eo]w\w*|growth|increase[ds]?|decrease[ds]?|r[io]se|risen|fall|fell|fallen|drop\w*|gain\w*|jump\w*)\b/i.test(q);
   const trend = /\b(trend|over time|over the years|each year|every year|year by year|history|historical\w*|by year|timeline)\b/i.test(q) || (/\bhow (has|have|did)\b/i.test(q) && changed);
   const asksWhich = /\b(which|what|top|list|rank\w*|where|who|biggest|largest|most|highest|fewest|smallest|least|lowest)\b/i.test(q);
-  const superlative = /\b(most|top|biggest|largest|highest|main|fewest|smallest|least|lowest|rank\w*|list)\b/i.test(q);
+  const superlative = /\b(most|top|biggest|largest|highest|main|fewest|smallest|least|lowest|rank\w*|list)\b/i.test(q) || askedPlace(q) !== null;
   const compare = /\b(compare|vs\.?|versus|more .* or|or|than|between)\b/i.test(q) && (from.length > 1 || livingIn.length > 1);
 
   const order = /\b(fewest|smallest|least|lowest)\b|\b(fell|dropped|decreased|fallen) (the )?most\b/i.test(q) ? "least" : "most";
@@ -95,5 +98,5 @@ export function rulesQuery(question: string, names: CountryNames, latest: number
       return { ...result, intent: "rank", rank_by: rankBy, measure: perResident ? "per_resident" : perIncome ? "per_income" : start !== null ? "change" : "count" };
     }
   }
-  return { ...result, measure: start !== null ? "change" : "count" };
+  return { ...result, measure: perResident ? "per_resident" : perIncome ? "per_income" : start !== null ? "change" : "count" };
 }

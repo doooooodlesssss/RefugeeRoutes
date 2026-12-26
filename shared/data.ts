@@ -121,6 +121,17 @@ export class Dataset {
   }
 }
 
+/** Groups counted apart from refugees. Leaving them out is the gap this project is about. */
+export type Missed = "oip" | "unrwa";
+
+/** The ones big enough to change the picture for these countries. */
+export function missedGroups(data: Dataset, filter: Filter, year: number): { group: Missed; people: number }[] {
+  const refugees = data.total("refugees", year, filter);
+  return (["oip", "unrwa"] as const)
+    .map((group) => ({ group, people: data.total(group, year, filter) }))
+    .filter(({ people }) => people >= 1000 && people > refugees * 0.1);
+}
+
 export type Ranked = { iso: string; value: number };
 
 export function rank(values: Iterable<[string, number]>, order: "most" | "least" = "most"): Ranked[] {
@@ -130,13 +141,19 @@ export function rank(values: Iterable<[string, number]>, order: "most" | "least"
     .sort((a, b) => sign * (a.value - b.value) || a.iso.localeCompare(b.iso));
 }
 
+/** One country's rate, or null when there is no population or income to divide by. */
+export function hostRate(data: Dataset, iso: string, people: number, year: number, per: "resident" | "income"): number | null {
+  const base = per === "resident" ? data.residents(iso, year) : data.income(iso, year)?.value;
+  return base ? (per === "resident" ? (people / base) * 1000 : people / base) : null;
+}
+
 /** People hosted for every 1,000 residents, or for every $1 of income per person. */
 export function hostRates(data: Dataset, hosted: Map<string, number>, year: number, per: "resident" | "income"): Map<string, number> {
   const rates = new Map<string, number>();
   for (const [iso, people] of hosted) {
     if (people < RATE_FLOOR) continue;
-    const base = per === "resident" ? data.residents(iso, year) : data.income(iso, year)?.value;
-    if (base) rates.set(iso, per === "resident" ? (people / base) * 1000 : people / base);
+    const rate = hostRate(data, iso, people, year, per);
+    if (rate !== null) rates.set(iso, rate);
   }
   return rates;
 }

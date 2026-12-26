@@ -46,7 +46,7 @@ async function answer(q: Question): Promise<{ outcome: Outcome; result?: Interpr
 }
 
 const describe = (o: Outcome) => (o.kind === "answer" ? [o.country && data.name(o.country), Number.isFinite(o.value) ? Math.round(o.value * 10) / 10 : null].filter((x) => x !== null).join(", ") : o.kind === "clarify" ? "asked which country" : o.kind === "refuse" ? "said it can't answer" : "failed to reply");
-const wanted = (q: Question) => describe(q.expect.query ? outcomeOf({ kind: "query", query: fullQuery(q.expect.query, data) }, data) : { kind: q.expect.clarify ? "clarify" : "refuse" });
+const wanted = (q: Question) => describe(q.expect.query ? outcomeOf({ kind: "query", query: fullQuery(q.expect.query, data, q.question) }, data) : { kind: q.expect.clarify ? "clarify" : "refuse" });
 
 const answers = new Array(questions.length);
 let next = 0;

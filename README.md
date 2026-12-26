@@ -54,6 +54,8 @@ The prompt, the checks and the rules were tuned on those 100 questions, so 96 an
 
 Another AI model wrote the unseen questions from a description of the data, without seeing the code or the tuning questions. The answers were committed before the one run. On them the AI is well ahead of the old method, but only one question ahead of the fixed rules. It does best on lookups (11 of 12), ambiguous names (4 of 4) and questions it should refuse (8 of 8). It does worst on change over time (2 of 6) and on requests the site has no way to answer, such as "which country ranked 4th?".
 
+These scores are from before a round of fixes on 26 December 2026. The site now answers "4th" and "per person" questions, counts people the refugee total misses when a question is about people, and says no to places it has no figures for. Some of those faults showed up in the unseen questions, so they can't give a fair score any more. The table stays as it was until there are new ones.
+
 Both AI rows use Gemma 4 26B on Cloudflare Workers AI. It replaced Llama 3.1 8B, which got 78 on the same 100 questions with the earlier prompt and checks. On the tuning set, the old method got all 16 trick questions right, but only 3 of the other 84, because five countries and yearly totals can't answer most questions. [`eval/README.md`](eval/README.md) explains the marking and how to run it.
 
 ## Data

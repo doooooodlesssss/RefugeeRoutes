@@ -64,6 +64,19 @@ const AMBIGUOUS: { names: string; people: boolean; isos: string[] }[] = [
   { names: "dominican, dominicans", people: true, isos: ["DOM", "DMA"] },
 ];
 
+// Every ordinary word the questions can use. A word outside this list may be a place or a condition we'd miss.
+const KNOWN = new Set(`a about abroad accept accepted accepting across added after again all already also altogether am among an and any are as asylum at away
+be became because become been before being between big bigger biggest both but by came can capita change changed changes claim claimants claiming claims close come comes coming compare compared comparison could count counted countries country crisis current currently
+data decline declined decrease decreased did different difference displaced displacement do does doing down drop dropped during each eight either end ended every everyone
+fall fallen fell few fewer fewest fifth figure figures find first five fled flee fleeing flow follow followed for found four fourth from gain gained gave get give given go goes going gone got greater greatest grew group groups grow growing grown growth
+had half happened has have having head help hi hello high higher highest his history home homes host hosted hosting hosts house housed how i idp idps if in income increase increased increases inside into international internally internal is isn't it its
+just know known land large larger largest last latest least leave left less let level like list listed little live lived lives living look looking low lower lowest main major many me million more most moved much my name nation national nationalities nationality nations need needing needs new next nine no not now nowadays number numbers
+of off oip on one only or order origin originate originated originating origins other others our out outside over overall
+past people peoples per person persons place places please population populations position present protection provide put quantity rank ranked ranking ranks rate ratio receive received receiving recent recently record recorded records refuge refugee refugees registered registration registrations registry relative reported resident residents return returned returnees returning right rise risen rose
+safe said same saw say second see seek seeker seekers seeking seen settle settled seven seventh several shelter sheltered sheltering show shown since six sixth size small smaller smallest so some source sources stateless statelessness status stay staying still take taken taking tell ten tenth than thank thanks that the their them then there these they third this those three throughout time timeline times to today together told took top total totals trend trends two
+under unhcr unrwa until up us used versus vs want wanted was we wealth wealthy welcomed welcoming went were what what's whats when where where's which who who's whom whose will with within without world world's worldwide would year yearly years yet you your zero abroad ago around available biggest came eighth ninth rich poor gdp
+january february march april may june july august september october november december`.split(/\s+/));
+
 export const plain = (text: string) =>
   text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[’‘]/g, "'");
 
@@ -105,6 +118,23 @@ export class CountryNames {
       }
     }
     return taken.sort((a, b) => a.start - b.start);
+  }
+
+  /** Words left over once countries and ordinary words are taken out. `strict` also returns lower-case ones. */
+  unknown(input: string, strict: boolean): string[] {
+    const text = plain(input);
+    let rest = text;
+    for (const m of this.find(text)) rest = rest.slice(0, m.start) + " ".repeat(m.end - m.start) + rest.slice(m.end);
+    const found: string[] = [];
+    for (const match of rest.matchAll(/(?<![\p{L}\d])\p{L}[\p{L}'-]*/gu)) {
+      const word = match[0], bare = word.toLowerCase().replace(/'s$|'$/, "");
+      if (KNOWN.has(bare) || KNOWN.has(word.toLowerCase()) || bare.split("-").every((part) => KNOWN.has(part))) continue;
+      const first = !rest.slice(0, match.index).trim() && !text.slice(0, match.index).trim();
+      const named = /^\p{Lu}/u.test(word) && !first;
+      const placed = /\b(in|from|into|inside|within|across)\s+(the\s+)?$/i.test(rest.slice(0, match.index));
+      if (strict || named || placed) found.push(word);
+    }
+    return found;
   }
 
   /** The country for a name on its own: one code, several if it is ambiguous, none if unknown. */
