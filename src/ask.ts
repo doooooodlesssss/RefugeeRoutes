@@ -3,7 +3,7 @@ import type { CountryNames } from "../shared/names.ts";
 import { interpret, type Interpretation, type RawQuery } from "../shared/query.ts";
 import { rulesQuery } from "../shared/rules.ts";
 
-export type Asked = { result: Interpretation; readBy: "ai" | "rules" };
+export type Asked = { result: Interpretation; readBy: "ai" | "rules"; raw: RawQuery };
 
 /** Asks the model for a query. If it can't be reached, or its allowance is spent, the fixed rules read the question. */
 export async function ask(question: string, data: Dataset, names: CountryNames, signal: AbortSignal): Promise<Asked> {
@@ -20,5 +20,6 @@ export async function ask(question: string, data: Dataset, names: CountryNames, 
     if (signal.aborted) throw new DOMException("Stopped", "AbortError");
   }
   const readBy = raw ? "ai" : "rules";
-  return { result: interpret(raw ?? rulesQuery(question, names, data.to), question, data, names), readBy };
+  raw ??= rulesQuery(question, names, data.to);
+  return { result: interpret(raw, question, data, names), readBy, raw };
 }

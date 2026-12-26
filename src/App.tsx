@@ -6,6 +6,7 @@ import { MapView } from "./views/MapView.tsx";
 import { CarryView } from "./views/CarryView.tsx";
 import { ChangesView } from "./views/ChangesView.tsx";
 import { ScorecardView } from "./views/ScorecardView.tsx";
+import { AnswerView } from "./views/AnswerView.tsx";
 import { AboutView } from "./views/AboutView.tsx";
 
 const PAGES: [View, string][] = [["map", "Map"], ["carry", "Who carries the most"], ["changes", "Changes"], ["scorecard", "Scorecard"], ["about", "About"]];
@@ -59,6 +60,7 @@ function Loaded({ data }: { data: Dataset }) {
         {state.view === "carry" && <CarryView data={data} state={state} change={change} />}
         {state.view === "changes" && <ChangesView data={data} />}
         {state.view === "scorecard" && <ScorecardView />}
+        {state.view === "answer" && <AnswerView id={state.answer} data={data} change={change} />}
         {state.view === "about" && <AboutView data={data} />}
       </main>
       <footer className="container foot">

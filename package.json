@@ -17,6 +17,7 @@
     "data:fetch": "node pipeline/fetch.mjs",
     "data:build": "node pipeline/build.mjs",
     "data:check": "node pipeline/check.mjs",
+    "db:load": "node pipeline/load-db.mjs",
     "eval": "node eval/run.ts",
     "forecast": "node eval/forecast.ts",
     "bench": "node bench/run.ts"
@@ -35,7 +36,7 @@
     "@eslint/js": "^9.39.5",
     "@types/d3-geo": "^3.1.1",
     "@types/geojson": "^7946.0.16",
-    "@types/node": "^20.19.43",
+    "@types/node": "^24.19.5",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@types/topojson-client": "^3.1.5",

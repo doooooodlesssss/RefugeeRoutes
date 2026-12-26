@@ -7,3 +7,9 @@ binding = "AI"
 
 [vars]
 ASK_MODEL = "@cf/google/gemma-4-26b-a4b-it"
+
+# Saved answers. The id only says which database to use. It gives nobody access.
+[[d1_databases]]
+binding = "DB"
+database_name = "refugee-routes"
+database_id = "2a00e6b8-9b33-4511-bff9-3c6bf5591bb9"

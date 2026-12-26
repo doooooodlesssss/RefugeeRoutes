@@ -1,4 +1,4 @@
-import { runQuery } from "../shared/answer.ts";
+import { headline, runQuery } from "../shared/answer.ts";
 import type { Dataset } from "../shared/data.ts";
 import { alsoCounted, type Interpretation, type Query, type Reason } from "../shared/query.ts";
 
@@ -20,15 +20,14 @@ export const fullQuery = (partial: Partial<Query>, data: Dataset, question: stri
 };
 
 /** The headline of an answer: the top row of a list, or the last point of a trend. */
-function headline(query: Query, data: Dataset): Outcome {
-  const { rows, focus } = runQuery(query, data);
-  const row = query.intent === "trend" ? rows.at(-1) : rows[focus];
+function outcome(query: Query, data: Dataset): Outcome {
+  const row = headline(query, runQuery(query, data));
   if (!row) return { kind: "answer", country: null, value: 0 };
   return { kind: "answer", country: query.by ? row.iso : null, value: row.value };
 }
 
 export function outcomeOf(result: Interpretation, data: Dataset): Outcome {
-  return result.kind === "query" ? headline(result.query, data) : { kind: result.kind };
+  return result.kind === "query" ? outcome(result.query, data) : { kind: result.kind };
 }
 
 /** Same yardstick for every system. Lists need the right top country, everything else the right figure within 1%. */
@@ -37,7 +36,7 @@ export function isRight(question: Question, got: Outcome, data: Dataset): boolea
   if (clarify) return got.kind === "clarify";
   if (!query) return got.kind === "refuse";
   if (got.kind !== "answer") return false;
-  const want = headline(fullQuery(query, data, question.question), data);
+  const want = outcome(fullQuery(query, data, question.question), data);
   if (want.kind !== "answer") return false;
   if (want.country) return got.country === want.country;
   return Math.abs(got.value - want.value) <= Math.abs(want.value) * 0.01;

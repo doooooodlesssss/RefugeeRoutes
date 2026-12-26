@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { MEASURES, type Dataset, type Measure, type Role } from "../shared/data.ts";
 
-export const VIEWS = ["map", "carry", "changes", "scorecard", "about"] as const;
+export const VIEWS = ["map", "carry", "changes", "scorecard", "about", "answer"] as const;
 export type View = (typeof VIEWS)[number];
 
 export type State = {
@@ -16,9 +16,11 @@ export type State = {
   /** Show the groups the refugee count leaves out. */
   hidden: boolean;
   question: string;
+  /** A saved answer to show. */
+  answer: string;
 };
 
-const defaults = (data: Dataset): State => ({ view: "map", country: null, by: "host", group: "refugees", year: data.to, hidden: false, question: "" });
+const defaults = (data: Dataset): State => ({ view: "map", country: null, by: "host", group: "refugees", year: data.to, hidden: false, question: "", answer: "" });
 
 function read(data: Dataset): State {
   const p = new URLSearchParams(location.search);
@@ -35,6 +37,7 @@ function read(data: Dataset): State {
     year: Number.isInteger(year) && year >= data.from && year <= data.to ? year : base.year,
     hidden: p.get("hidden") === "1",
     question: p.get("q") ?? "",
+    answer: p.get("answer") ?? "",
   };
 }
 
@@ -48,6 +51,7 @@ function write(state: State, data: Dataset): string {
   if (state.year !== base.year) p.set("year", String(state.year));
   if (state.hidden) p.set("hidden", "1");
   if (state.question) p.set("q", state.question);
+  if (state.view === "answer") p.set("answer", state.answer);
   return p.size ? `?${p}` : location.pathname;
 }
 
