@@ -19,6 +19,7 @@
     "data:check": "node pipeline/check.mjs",
     "db:load": "node pipeline/load-db.mjs",
     "test:browser": "npm run build && playwright test",
+    "demo": "npm run build && node demo/record.mjs",
     "load": "node load/run.ts",
     "errors": "wrangler d1 execute refugee-routes --remote --command \"SELECT last_seen, minutes, place, what FROM errors ORDER BY last_seen DESC LIMIT 20\"",
     "eval": "node eval/run.ts",

@@ -4,7 +4,9 @@ A refugee map that answers questions in plain English, shows the figures behind 
 
 **Live site: [refugee-routes.pages.dev](https://refugee-routes.pages.dev)**
 
-![The map with the missing groups switched on](docs/map.jpg)
+[![Watch the demo: the map with the missing groups switched on](docs/demo.jpg)](docs/demo.mp4)
+
+**[Watch the one-minute demo](docs/demo.mp4)**, with a computer voiceover and captions. The revised figure in it is made up, to show how alerts work.
 
 ## Why it exists
 
@@ -161,6 +163,7 @@ npx wrangler pages dev
 |---|---|
 | `npm test` | Tests the data, saved versions, country names, query checks, answers, and who can see and edit what |
 | `npm run test:browser` | Follows a figure through the whole site in Chrome |
+| `npm run demo` | Records the demo video again, on a Mac with Chrome |
 | `npm run load` | Sends the live site 3,840 requests and times them. This uses up some of the free daily allowance |
 | `npm run errors` | Lists what has gone wrong on the live site |
 | `npm run eval` | Scores the question answering |
