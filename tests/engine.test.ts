@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { blindSpots, formatNumber, runQuery } from "../shared/answer.ts";
-import { Dataset } from "../shared/data.ts";
+import { formatNumber, runQuery } from "../shared/answer.ts";
+import { Dataset, missedGroups } from "../shared/data.ts";
 import { CountryNames } from "../shared/names.ts";
 import { readJson } from "../shared/prompt.ts";
 import { interpret, type RawQuery } from "../shared/query.ts";
@@ -17,7 +17,7 @@ describe("the data", () => {
     const pair = { origins: ["VEN"], hosts: ["COL"] };
     expect(data.total("refugees", 2025, pair)).toBe(1097);
     expect(data.total("oip", 2025, pair)).toBe(2810778);
-    expect(blindSpots(data, pair, 2025)).toEqual([{ group: "oip", people: 2810778 }]);
+    expect(missedGroups(data, pair, 2025)).toEqual([{ group: "oip", people: 2810778 }]);
   });
   it("gives the same total whichever side it is added up from", () => {
     for (const year of [2000, 2012, 2025]) {
@@ -100,8 +100,48 @@ describe("answers", () => {
       for (const f of figures) expect(rows.map((r) => formatNumber(r.value, unit))).toContain(f);
     }
   });
-  it("says what a small refugee count leaves out", () => {
-    expect(ask("How many Venezuelans are in Colombia?").notes.join(" ")).toContain("2,810,778");
+  it("puts the people a refugee count misses in the answer itself", () => {
+    expect(ask("How many Palestinians are in Jordan?").sentence).toContain("2,398,179 Palestine refugees registered with UNRWA");
+    const colombia = ask("How many Venezuelans are in Colombia?");
+    expect(colombia.sentence).toMatch(/2,811,875 people.*2,810,778.*1,097 refugees/);
+    expect(colombia.rows[0].value).toBe(colombia.rows[1].value + colombia.rows[2].value);
+    expect(ask("Where do most Venezuelans live?").rows[0].iso).toBe("COL");
+  });
+  it("shows the whole series when a change has no first year", () => {
+    expect(check({ group: "idps", living_in: ["Ukraine"], measure: "change" }, "How has internal displacement in Ukraine changed over the years?")).toMatchObject({ kind: "query", query: { intent: "trend" } });
+  });
+  it("keeps the country in an UNRWA question, whichever side the model put it on", () => {
+    expect(check({ group: "unrwa", intent: "trend", from: ["Syria"] }, "How have UNRWA registrations in Syria changed over time?")).toMatchObject({ kind: "query", query: { hosts: ["SYR"] } });
+  });
+  it("ranks hosts by refugees unless the question is about people", () => {
+    expect(ask("Top 10 host countries").rows[0].iso).toBe("DEU");
+  });
+  it("keeps to the refugee count when asked for refugees, and says what that leaves out", () => {
+    const { sentence, notes } = ask("How many refugees are in Jordan?");
+    expect(sentence).toContain("436,226 refugees");
+    expect(notes.join(" ")).toContain("2,398,179");
+  });
+  it("gives one country's rate, not its total", () => {
+    for (const q of ["How many refugees per person does Lebanon have?", "Lebanon refugees per person"]) {
+      expect(ask(q)).toMatchObject({ unit: "per 1,000 residents", sentence: expect.stringContaining("91 refugees for every 1,000 residents") });
+    }
+  });
+  it("names the place it was asked for", () => {
+    const fourth = ask("Which country ranked 4th in total refugees in 2016?");
+    expect(fourth.sentence).toContain("Iran ranked 4th");
+    expect(fourth.rows[fourth.focus]).toMatchObject({ iso: "IRN", rank: 4 });
+    expect(ask("second largest refugee host").sentence).toContain("ranked 2nd");
+    expect(ask("Which country ranked 300th for refugees?").sentence).toContain("no 300th place");
+    expect(ask("Where does Bangladesh rank for hosting refugees per person?").rows.some((r) => r.iso === "BGD")).toBe(true);
+    expect(ask("Where do most refugees in Germany come from?").rows[0].iso).toBe("UKR");
+  });
+  it("says no to what it can't work out, instead of giving a total", () => {
+    for (const q of ["How many refugees are in Taiwan?", "how many refugees are in taiwan", "How many refugees are in Africa?", "How many Tibetans are in India?",
+      "What percentage of refugees come from Syria?", "Apart from Turkey, which country hosts the most refugees?", "How many refugees per capita in Jordan over time?", "How many refugees are in Kosovo per capita?"]) {
+      expect(interpret(rulesQuery(q, names, data.to), q, data, names), q).toMatchObject({ kind: "refuse", detail: expect.any(String) });
+      // The same goes for a model that tried to answer it anyway.
+      expect(interpret(raw({}), q, data, names).kind, q).toBe("refuse");
+    }
   });
   it("never calls a change arrivals without a warning", () => {
     expect(ask("Which countries took in the most Sudanese people since 2023?").notes[0]).toContain("not how many arrived");

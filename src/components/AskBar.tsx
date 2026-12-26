@@ -102,13 +102,13 @@ function Evidence({ query, answer, data, readBy }: { query: Query; answer: Answe
           {changed && <><th scope="col" className="num">{query.start}</th><th scope="col" className="num">{query.end}</th></>}
           <th scope="col" className="num">{changed ? "Change" : answer.unit === "people" ? "People" : answer.unit}</th></tr></thead>
         <tbody>{answer.rows.map((row) => (
-          <tr key={row.label}><th scope="row">{row.label}</th>
+          <tr key={row.label}><th scope="row">{row.rank ? `${row.rank}. ` : ""}{row.label}</th>
             {changed && <><td className="num">{formatNumber(row.before ?? 0)}</td><td className="num">{formatNumber(row.after ?? 0)}</td></>}
             <td className="num">{formatNumber(row.value, answer.unit)}</td></tr>
         ))}</tbody>
       </table>
       <dl>
-        <dt>Group</dt><dd>{GROUP[query.group].label}</dd>
+        <dt>Group</dt><dd>{[query.group, ...query.also].map((g) => GROUP[g].label).join(", ")}</dd>
         <dt>From</dt><dd>{names(query.origins)}</dd>
         <dt>Living in</dt><dd>{names(query.hosts)}</dd>
         <dt>Counted</dt><dd>{query.start ? `End of ${query.start} to end of ${query.end}` : `End of ${query.end}`}</dd>

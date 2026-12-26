@@ -44,12 +44,12 @@ export function MapView({ data, names, state, change }: Props) {
   const onYear = useCallback((y: number) => change({ year: y }), [change]);
   const pick = useCallback((iso: string) => { setMarked([]); change({ country: iso, by: by === "host" ? "origin" : "host", question: "" }); }, [change, by]);
   const onQuery = useCallback((q: Query, answer: Answer) => {
-    const missed = answer.notes.some((n) => n.startsWith("This leaves out"));
+    const missed = q.also.length > 0 || answer.notes.some((n) => n.startsWith("This leaves out"));
     const group = q.group === "oip" || q.group === "unrwa" ? "refugees" : q.group;
     const by: Role = q.by ?? (q.origins.length ? "host" : q.hosts.length ? "origin" : "host");
     const chosen = by === "host" ? q.origins : q.hosts;
     const other = by === "host" ? q.hosts : q.origins;
-    setMarked(other.length ? other : q.by && answer.rows[0]?.iso ? [answer.rows[0].iso] : []);
+    setMarked(other.length ? other : q.by && answer.rows[answer.focus]?.iso ? [answer.rows[answer.focus].iso!] : []);
     change({ group, by, country: chosen.length === 1 ? chosen[0] : null, year: q.end, ...(missed || group !== q.group ? { hidden: true } : {}) });
   }, [change]);
 

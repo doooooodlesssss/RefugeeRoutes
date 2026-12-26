@@ -40,6 +40,7 @@ export function ScorecardView() {
         <h2>How to read this</h2>
         <p>Only the unseen column is a fair score. The {data.questions.dev} tuning questions were used to improve the rules and the prompt, so those scores flatter them.</p>
         {final && <p>Another AI model wrote the unseen questions from a description of the data, without seeing this site’s code or the tuning questions. The right answers were set before the test, which was run once.</p>}
+        {final && <p>These scores are from before a round of fixes on 26 December 2026, some of them for misses listed below. A fair score for the site as it is now needs new questions.</p>}
         <p>A list or comparison is right if the top country is right. Any other answer has to be within 1% of the true figure. For an ambiguous name, the right move is to ask. For a trick question, it’s to say no.</p>
       </section>
       {detailed.map((r) => <Detail key={r.system + r.set} run={r} />)}
