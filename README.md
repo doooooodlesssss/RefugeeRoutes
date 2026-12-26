@@ -2,6 +2,8 @@
 
 A refugee map that answers questions in plain English, shows the figures behind every answer, and shows who the usual count leaves out.
 
+**Live site: [refugee-routes.pages.dev](https://refugee-routes.pages.dev)**
+
 ![The map with the missing groups switched on](docs/map.jpg)
 
 ## Why it exists
@@ -44,11 +46,13 @@ The checks are in [`shared/query.ts`](shared/query.ts) and the answers in [`shar
 
 | Method | 50 unseen questions | 100 tuning questions |
 |---|---|---|
-| AI writes a query | Not run yet | Not run yet |
-| Old chatbot's method | Not run yet | Not run yet |
+| AI writes a query | Not run yet | 96 |
+| Old chatbot's method | Not run yet | 19 |
 | Fixed rules, no AI | Not run yet | 99 |
 
-The rules were tuned on those 100 questions, so 99 flatters them. [`eval/README.md`](eval/README.md) explains the marking and how to run it.
+The prompt, the checks and the rules were tuned on those 100 questions, so 96 and 99 are flattering. The old chatbot's method was not tuned. The fair test is the unseen column, and its questions haven't been written yet.
+
+Both AI rows use Gemma 4 26B on Cloudflare Workers AI. It replaced Llama 3.1 8B, which got 78 on the same 100 questions with the earlier prompt and checks. The old method got all 16 trick questions right, but only 3 of the other 84, because five countries and yearly totals can't answer most questions. [`eval/README.md`](eval/README.md) explains the marking and how to run it.
 
 ## Data
 
@@ -88,7 +92,14 @@ npx wrangler pages dev
 
 ## Put it online
 
-It's set up for Cloudflare Pages. Connect the repo, set the build command to `npm run build` and the output folder to `dist`. [`wrangler.toml`](wrangler.toml) turns on Workers AI. On the free plan, requests fail once the daily allowance is used, and the site switches to the fixed rules.
+It runs on Cloudflare Pages. Pushing to GitHub doesn't publish it; this does:
+
+```bash
+npm run build
+npx wrangler pages deploy dist --project-name refugee-routes --branch main
+```
+
+ [`wrangler.toml`](wrangler.toml) turns on Workers AI. On the free plan, requests fail once the daily allowance is used, and the site switches to the fixed rules.
 
 ## Layout
 

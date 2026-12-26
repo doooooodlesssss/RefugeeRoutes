@@ -81,7 +81,8 @@ export function interpret(raw: RawQuery, question: string, data: Dataset, names:
 
   // 2. The shape of what came back.
   if (!raw || typeof raw !== "object") return refuse("not_understood");
-  if (raw.intent === "refuse") {
+  // Models sometimes name a reason to refuse but forget to set the intent. The reason counts.
+  if (raw.intent === "refuse" || (REASONS as readonly string[]).includes(raw.reason ?? "")) {
     return refuse((REASONS as readonly string[]).includes(raw.reason ?? "") ? (raw.reason as Reason) : "not_in_data");
   }
   if (!["total", "rank", "trend", "compare"].includes(raw.intent)) return refuse("not_understood");
@@ -118,6 +119,9 @@ export function interpret(raw: RawQuery, question: string, data: Dataset, names:
   const intent = raw.intent;
   let measure = raw.measure ?? "count";
   if (!["count", "change", "per_resident", "per_income"].includes(measure)) measure = "count";
+  // A count is for one moment. With two years it has to be a change, or the first year would be dropped without a word.
+  if (start === end) start = null;
+  if (measure === "count" && start !== null && raw.intent !== "trend") measure = "change";
   if (measure === "change" && start === null) return refuse("not_understood", "A change needs a year to start from.");
   // "Since 2023" should include what happened during 2023, so it starts from the count before it.
   if (measure === "change" && start !== null && start > data.from && new RegExp(`\\bsince (the (start|beginning) of )?${start}\\b`, "i").test(question)) start -= 1;

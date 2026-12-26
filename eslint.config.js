@@ -4,7 +4,7 @@ import globals from "globals";
 import tseslint from "typescript-eslint";
 
 export default tseslint.config(
-  { ignores: ["dist", "node_modules", "pipeline/.cache", "pipeline/.out"] },
+  { ignores: ["dist", "node_modules", "pipeline/.cache", "pipeline/.out", ".vite", ".wrangler"] },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   { files: ["src/**/*.{ts,tsx}"], plugins: { "react-hooks": reactHooks }, rules: reactHooks.configs.recommended.rules, languageOptions: { globals: globals.browser } },

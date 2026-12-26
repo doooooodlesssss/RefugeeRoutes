@@ -6,7 +6,7 @@ The data: people counted by UNHCR at the end of each year, ${from} to ${to}, by 
 Fields:
 - intent: "total" (one number), "rank" (a list of countries, or "which country"), "trend" (year by year), "compare" (two or more named countries against each other), "refuse".
 - group: "refugees" unless the question says otherwise. "asylum" asylum seekers. "idps" internally displaced. "stateless". "oip" other people in need of international protection. "ooc" others of concern. "returnedRefugees" refugees who went home. "returnedIdps" displaced people who went home. "unrwa" Palestine refugees registered with UNRWA.
-- from: countries people are from. living_in: countries people live in now. Copy the names from the question, in English. Use [] if none. "Syrians" means from ["Syria"]. If the question just says "Congo" or "Korea", copy that word. For returned groups, from is the country they went back to. For idps, put the country in living_in.
+- from: countries people are from. living_in: countries people live in now. Copy the names from the question, in English. Use [] if none. "Syrians" means from ["Syria"]. If the question just says "Congo" or "Korea", copy that word. For returned groups, from is the country they went back to. For idps and stateless, put the country in living_in.
 - rank_by: for rank only. "host" lists countries people live in. "origin" lists countries people are from. Otherwise null.
 - measure: "count", "change" (how much it rose or fell between two years), "per_resident" (for population size), "per_income" (for national income or wealth).
 - start_year, end_year: a single year goes in end_year. "since 2015" is start_year 2015, end_year null. Use null when no year is given. Copy years exactly.
@@ -35,4 +35,19 @@ export function readJson(text: unknown): unknown {
 }
 
 export const MAX_QUESTION = 200;
-export const DEFAULT_MODEL = "@cf/meta/llama-3.1-8b-instruct-fp8-fast";
+export const DEFAULT_MODEL = "@cf/google/gemma-4-26b-a4b-it";
+
+/** One request, used by the site and the tests, so the score describes what visitors get. */
+export const modelInput = (system: string, question: string, schema: object) => ({
+  messages: [{ role: "system", content: system }, { role: "user", content: question }],
+  response_format: { type: "json_schema", json_schema: schema },
+  max_tokens: 250,
+  temperature: 0,
+  chat_template_kwargs: { enable_thinking: false },
+});
+
+/** Workers AI models reply in one of two shapes. */
+export const modelText = (result: unknown): unknown => {
+  const r = result as { response?: unknown; choices?: { message?: { content?: unknown } }[] } | null;
+  return r?.response ?? r?.choices?.[0]?.message?.content;
+};

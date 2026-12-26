@@ -1,5 +1,5 @@
 // Calls a hosted model. Set CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN, or GEMINI_API_KEY.
-import { DEFAULT_MODEL, readJson } from "../shared/prompt.ts";
+import { DEFAULT_MODEL, modelInput, modelText, readJson } from "../shared/prompt.ts";
 
 export type Provider = "cloudflare" | "gemini";
 export const providerModel = (provider: Provider) =>
@@ -16,7 +16,7 @@ export async function askModel(provider: Provider, system: string, question: str
     ? [
         `https://api.cloudflare.com/client/v4/accounts/${process.env.CLOUDFLARE_ACCOUNT_ID}/ai/run/${model}`,
         { authorization: `Bearer ${process.env.CLOUDFLARE_API_TOKEN}` },
-        { messages: [{ role: "system", content: system }, { role: "user", content: question }], response_format: { type: "json_schema", json_schema: schema }, max_tokens: 250, temperature: 0 },
+        modelInput(system, question, schema),
       ]
     : [
         `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
@@ -30,5 +30,5 @@ export async function askModel(provider: Provider, system: string, question: str
   }
   if (!res.ok) throw new Error(`${provider} answered ${res.status}`);
   const json = await res.json();
-  return readJson(provider === "cloudflare" ? json.result?.response : json.candidates?.[0]?.content?.parts?.map((p: { text?: string }) => p.text ?? "").join(""));
+  return readJson(provider === "cloudflare" ? modelText(json.result) : json.candidates?.[0]?.content?.parts?.map((p: { text?: string }) => p.text ?? "").join(""));
 }

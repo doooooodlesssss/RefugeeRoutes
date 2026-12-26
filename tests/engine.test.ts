@@ -55,6 +55,12 @@ describe("checks on whatever wrote the query", () => {
   it("asks about an ambiguous name even if the model picked one", () => {
     expect(check({ from: ["DR Congo"] }, "How many refugees are from Congo?")).toMatchObject({ kind: "clarify", options: ["COD", "COG"] });
   });
+  it("never drops the first year of a question", () => {
+    expect(check({ intent: "rank", from: ["Sudan"], rank_by: "host", start_year: 2023 }, "Which countries took in the most Sudanese people since 2023?")).toMatchObject({ kind: "query", query: { measure: "change", start: 2022, end: data.to } });
+  });
+  it("refuses when the model names a reason but forgets the intent", () => {
+    expect(check({ living_in: ["Greece"], end_year: 2015, reason: "arrivals" }, "How many people arrived in Greece in 2015?")).toMatchObject({ kind: "refuse", reason: "arrivals" });
+  });
   it("refuses a forecast even if the model tried to answer it", () => {
     expect(check({ from: ["Syria"] }, "How many Syrian refugees will there be in 2030?")).toMatchObject({ kind: "refuse", reason: "forecast" });
   });
