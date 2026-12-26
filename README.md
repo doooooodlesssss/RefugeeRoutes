@@ -4,9 +4,9 @@ A refugee map that answers questions in plain English, shows the figures behind 
 
 **Live site: [refugee-routes.pages.dev](https://refugee-routes.pages.dev)**
 
-[![Watch the demo: the map with the missing groups switched on](docs/demo.jpg)](docs/demo.mp4)
+[![Watch the demo: the map with the missing groups switched on](docs/demo.jpg)](https://refugee-routes.pages.dev/demo.mp4)
 
-**[Watch the one-minute demo](docs/demo.mp4)**, with a computer voiceover and captions. The revised figure in it is made up, to show how alerts work.
+**[Watch the one-minute demo](https://refugee-routes.pages.dev/demo.mp4)**, with a computer voiceover and captions. The revised figure in it is made up, to show how alerts work.
 
 ## Why it exists
 

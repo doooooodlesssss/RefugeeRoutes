@@ -158,6 +158,6 @@ try {
   console.log(`${frames.length} frames, ${(frames.length / clock).toFixed(0)} a second`);
 } finally { clearTimeout(stuck); await browser?.close(); site.kill("SIGTERM"); }
 
-const out = join(root, "docs/demo.mp4");
+const out = join(root, "public/demo.mp4");
 execFileSync("swift", [join(root, "demo/assemble.swift"), work, out, join(root, "docs/demo.jpg")], { stdio: "inherit" });
 console.log("made", out);
