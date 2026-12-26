@@ -33,6 +33,7 @@ main { padding-block: var(--space-lg) var(--space-2xl); outline: none; }
 
 /* Controls */
 .btn { min-height: 40px; padding: 0 var(--space-md); border: var(--rule-hair) solid var(--color-ink); border-radius: var(--radius-pill); background: transparent; color: var(--color-ink); font: 500 var(--text-sm)/1 var(--font-display); cursor: pointer; white-space: nowrap; }
+a.btn { display: inline-flex; align-items: center; text-decoration: none; }
 .btn:hover { background: var(--color-paper-3); }
 .btn:active { background: var(--color-ink); color: var(--color-sheet); }
 .btn-primary { background: var(--color-ink); color: var(--color-sheet); }
@@ -59,7 +60,7 @@ summary { cursor: pointer; text-decoration: underline; text-decoration-thickness
 .answer-missing { font-weight: 500; color: var(--color-ink); padding-top: var(--space-2xs); }
 .answer-missing::before { content: ""; display: inline-block; width: 12px; height: 12px; margin-right: var(--space-xs); border-radius: 50%; background: var(--color-oip); }
 .answer-wait { margin-top: var(--space-md); }
-.answer-actions { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-xs) var(--space-lg); margin-top: var(--space-md); }
+.answer-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs) var(--space-lg); margin-top: var(--space-md); }
 .answer > .link { margin-top: var(--space-sm); }
 .answer-actions details[open] { flex-basis: 100%; }
 .evidence { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: var(--space-xl); margin-top: var(--space-md); }

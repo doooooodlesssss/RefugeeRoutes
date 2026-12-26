@@ -66,9 +66,25 @@ UNHCR corrects old years, so every version is kept. When any figure differs, the
 
 UNHCR's API also returns mid-year counts labelled as a full year. The download skips them, because comparing June with December would invent a change.
 
+## Saved answers
+
+"Save this answer" gives an answer its own link. It records the question, the figure, the source and the data version, and it never changes, even after UNHCR revises the figure.
+
+- **The server works out the figure itself.** The browser sends the question, the query and the version. The server runs the same checks and answer code (`shared/`) on figures from the database, so nobody can save a made-up number. The tests compare it with the browser on all 150 questions.
+- **Every version is in the database.** Each row holds one group and pair of countries, with its years, and says which versions it is good for. A revision only writes the rows it changes. Totals are stored ready-made, so an answer reads a few hundred rows at most, always through an index.
+- **Nothing about people.** There are no refugee records, and no visitor's name, address or IP. Saved questions are public, so they can only use words the site knows. That keeps out names, phone numbers and links.
+- **Limits.** 1,000 new answers a day, so one busy day can't use up the free database. The same answer saved twice gets the same link.
+
+I chose Cloudflare D1 (SQLite) because it runs beside the site, needs no other account, and stops at its free limit instead of charging. It allows 100,000 rows written a day. One row for each figure would have needed about 600,000 with indexes. This layout needs about 37,000 for the first version.
+
+| Request | What it does |
+|---|---|
+| `POST /api/answers` | Saves an answer. Takes `question`, `query` and `version` |
+| `GET /api/answers/:id` | Reads one back |
+
 ## Decisions
 
-- **No database.** The whole dataset is 332 KB compressed, so the browser holds it. I timed five queries on 119,647 rows. MongoDB took about 24 ms without indexes, 0.3 to 5.7 ms with them, and this code took under 0.3 ms. Run it yourself with `npm run bench`.
+- **No database for the map.** The whole dataset is 332 KB compressed, so the browser holds it. I timed five queries on 119,647 rows. MongoDB took about 24 ms without indexes, 0.3 to 5.7 ms with them, and this code took under 0.3 ms. Run it yourself with `npm run bench`.
 - **No forecast.** I tested two. Between 2015 and 2025, 53 country pairs went from under 1,000 refugees to over 5,000 in one year, and the trend line saw none of them coming. Run `npm run forecast`.
 - **No route lines.** The data has where people are from and where they live, not how they travelled.
 - **No "arrivals".** A change in a yearly count also includes returns, births, deaths and corrections. Answers say so.
@@ -85,6 +101,7 @@ npm run dev
 In development, questions are read by the fixed rules. To run the AI too:
 
 ```bash
+npm run db:load
 npm run build
 npx wrangler pages dev
 ```
@@ -95,12 +112,14 @@ npx wrangler pages dev
 | `npm run eval` | Scores the question answering |
 | `npm run bench` | Times the queries. Needs MongoDB: `docker run --rm -p 27017:27017 mongo:8` |
 | `npm run data:update` | Downloads, rebuilds and checks the data |
+| `npm run db:load` | Adds new data versions to the database on this computer. Add `-- --remote` for the live one |
 
 ## Put it online
 
-It runs on Cloudflare Pages. Pushing to GitHub doesn't publish it; this does:
+It runs on Cloudflare Pages. Pushing to GitHub doesn't publish it; this does. The database goes first, so the site never shows a version it can't save from:
 
 ```bash
+npm run db:load -- --remote
 npm run build
 npx wrangler pages deploy dist --project-name refugee-routes --branch main
 ```
@@ -113,7 +132,9 @@ npx wrangler pages deploy dist --project-name refugee-routes --branch main
 pipeline/   download, build, check and version the data
 shared/     data, country names, query checks, answers (used by everything below)
 src/        the site
-functions/  the one server function, which asks the AI for a query
+functions/  the web addresses: ask the AI for a query, save and read answers
+server/     saved answers, worked out from the database
+migrations/ the database tables
 eval/       questions, marking and results
 bench/      MongoDB comparison
 ```

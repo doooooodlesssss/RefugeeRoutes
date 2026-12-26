@@ -45,8 +45,8 @@ export function AboutView({ data }: { data: Dataset }) {
         </table>
       </section>}
       {bench && <section className="detail">
-        <h2>Why there’s no database</h2>
-        <p>The same queries, run {whole(bench.repeats)} times each on {whole(bench.rows)} rows. The table shows the typical time in milliseconds, measured on {bench.machine}. The database figures don’t include the internet trip a real visitor would add.</p>
+        <h2>Why the map doesn’t need a database</h2>
+        <p>Your browser holds all the figures, so the map and answers don’t wait for a server. Only saved answers use a database. These are the same queries, run {whole(bench.repeats)} times each on {whole(bench.rows)} rows. The table shows the typical time in milliseconds, measured on {bench.machine}. The database figures don’t include the internet trip a real visitor would add.</p>
         <table>
           <thead><tr><th scope="col">Query</th><th scope="col" className="num">MongoDB</th><th scope="col" className="num">MongoDB, indexed</th><th scope="col" className="num">This site’s code</th></tr></thead>
           <tbody>{bench.queries.map((q) => <tr key={q.name}><th scope="row">{q.name}</th><td className="num">{ms(q.plain)}</td><td className="num">{ms(q.indexed)}</td><td className="num">{ms(q.browser)}</td></tr>)}</tbody>

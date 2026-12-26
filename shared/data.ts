@@ -46,8 +46,8 @@ export class Dataset {
   private readonly pairs = new Map<Measure, Pair[]>();
   private readonly byOrigin = new Map<string, Pair[]>();
   private readonly byHost = new Map<string, Pair[]>();
-  private readonly residentTable: RawDataset["residents"];
-  private readonly incomeTable: RawDataset["income"];
+  protected readonly residentTable: RawDataset["residents"];
+  protected readonly incomeTable: RawDataset["income"];
 
   constructor(raw: RawDataset) {
     this.from = raw.from;

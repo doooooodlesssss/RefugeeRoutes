@@ -5,6 +5,7 @@ import type { CountryNames } from "../../shared/names.ts";
 import { MAX_QUESTION } from "../../shared/prompt.ts";
 import type { Query } from "../../shared/query.ts";
 import { ask, type Asked } from "../ask.ts";
+import { SaveAnswer } from "./SaveAnswer.tsx";
 
 const EXAMPLES = [
   "How many Venezuelans are in Colombia?",
@@ -58,7 +59,7 @@ export function AskBar({ data, names, question, onAsk, onQuery }: Props) {
 }
 
 function Reply({ reply: { question, asked, answer }, data, onAsk }: { reply: { question: string; asked: Asked; answer: Answer | null }; data: Dataset; onAsk: (q: string) => void }) {
-  const { result, readBy } = asked;
+  const { result, readBy, raw } = asked;
   const clear = <button type="button" className="link" onClick={() => onAsk("")}>Clear</button>;
   if (result.kind === "clarify") {
     return (
@@ -85,6 +86,7 @@ function Reply({ reply: { question, asked, answer }, data, onAsk }: { reply: { q
           <summary>Show the rows behind this</summary>
           <Evidence query={result.query} answer={answer} data={data} readBy={readBy} />
         </details>
+        <SaveAnswer key={question} question={question} query={raw} version={data.version} />
         {clear}
       </div>
     </div>

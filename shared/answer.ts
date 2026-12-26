@@ -169,6 +169,17 @@ export function runQuery(query: Query, data: Dataset): Answer {
   return { sentence, rows, unit, notes, focus };
 }
 
+/** The row an answer is about: the country it names, or the last year of a trend. */
+export const headline = (query: Query, { rows, focus }: Answer): Row | undefined => (query.intent === "trend" ? rows.at(-1) : rows[focus]);
+
+/** Who counted the people in an answer, for quoting it. */
+export function sourceOf({ group, also, measure }: Query, downloaded: string): string {
+  const groups = [group, ...also];
+  const who = [groups.some((g) => g !== "unrwa") && "UNHCR", groups.includes("unrwa") && "UNRWA"].filter(Boolean).join(" and ");
+  const base = measure === "per_resident" ? " Population figures: World Bank." : measure === "per_income" ? " Income figures: World Bank." : "";
+  return `${who} figures from the UNHCR Refugee Data Finder, downloaded on ${downloaded}.${base}`;
+}
+
 export function explainRefusal(reason: Reason, data: Dataset, detail?: string): string {
   const messages: Record<Reason, string> = {
     forecast: "I can’t say what will happen. I tested simple forecasts, and they missed every sudden crisis.",
