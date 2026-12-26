@@ -1,83 +1,110 @@
 # RefugeeRoutes
 
-A dashboard for exploring global refugee and displacement data from 2000 to 2024, with a companion chatbot that answers questions and writes PDF reports.
+A refugee map that answers questions in plain English, shows the figures behind every answer, and shows who the usual count leaves out.
 
-## What's in it
+![The map with the missing groups switched on](docs/map.jpg)
 
-- **Dashboard:** six charts showing where refugees live, where they come from, the largest routes, internal displacement and asylum seekers. Pick any year.
-- **Historic Trends:** displacement and returns from 2000 to 2024.
-- **Chat:** a link to the [migration chatbot](https://migrationbot.streamlit.app/), a Streamlit app whose code is on the [`chatbot` branch](https://github.com/doooooodlesssss/RefugeeRoutes/tree/chatbot).
+## Why it exists
+
+UNHCR lists 1,097 Venezuelan refugees in Colombia. It also lists 2,810,778 Venezuelans there as "other people in need of international protection". Both are correct, but a map that only draws refugees shows Colombia as nearly empty.
+
+Add that group, and the Palestine refugees counted by UNRWA, and the 2025 total goes from 28.5 million to 41.6 million. One switch on the map does it.
+
+## What it does
+
+- **Map:** where people are from and where they live now, for 2000 to 2025.
+- **Who's missing:** a switch that adds the groups counted under other names.
+- **Who carries the most:** host countries ranked by number, by population and by income. Germany hosts the most refugees. Lebanon hosts the most for its size.
+- **Ask a question:** "Which countries took in the most Sudanese people since 2023?"
+- **Scorecard:** how often the answers are right, and every one that isn't.
+
+## How a question gets answered
+
+```mermaid
+flowchart LR
+  Q[Question] --> M[AI model writes a query]
+  Q -. AI unavailable .-> R[Fixed rules write a query]
+  M --> C{Code checks it}
+  R --> C
+  C -->|unclear name| A[Ask which one]
+  C -->|can't be answered| N[Say no, and why]
+  C -->|valid| D[Run it on the data]
+  D --> S[Code writes the sentence]
+```
+
+The model never writes a figure. It returns a small query with nowhere to put one, and it never sees the data. Code then checks the query:
+
+- The countries and years must match the ones in the question.
+- "Congo" gets a question back, even if the model picked one.
+- Questions about the future get a no, even if the model tried.
+
+The checks are in [`shared/query.ts`](shared/query.ts) and the answers in [`shared/answer.ts`](shared/answer.ts).
+
+## Does it work?
+
+| Method | 50 unseen questions | 100 tuning questions |
+|---|---|---|
+| AI writes a query | Not run yet | Not run yet |
+| Old chatbot's method | Not run yet | Not run yet |
+| Fixed rules, no AI | Not run yet | 99 |
+
+The rules were tuned on those 100 questions, so 99 flatters them. [`eval/README.md`](eval/README.md) explains the marking and how to run it.
 
 ## Data
 
-[`server/data/data.json`](server/data/data.json) has 113,303 rows. Each row is one year, one country of asylum and one country of origin, with counts of refugees, asylum seekers, internally displaced people (IDPs), returns and stateless people.
+119,647 rows from UNHCR's public API, covering 8,975 pairs of countries. `npm run data:update` downloads it, rebuilds it and runs 330 checks against UNHCR's own totals and its [Global Trends 2025 report](https://www.unhcr.org/sites/default/files/2026-06/global-trends-report-2025.pdf). If one fails, nothing is published. A monthly job does the same and opens a pull request when figures change.
 
-The data comes from UNHCR. The web app uses a small summary of it, `client/src/data/summary.json`. If you change the dataset, run `npm run data` inside `client` to rebuild the summary.
+UNHCR's API also returns mid-year counts labelled as a full year. The download skips them, because comparing June with December would invent a change.
 
-## Tech
+## Decisions
 
-| Part | Built with |
-|---|---|
-| Web app | React 19, TypeScript, Vite, Material UI, Redux Toolkit |
-| Charts | Recharts |
-| Chatbot | Python, Streamlit, MongoDB, Google Gemini, ReportLab |
-| Hosting config | Firebase Hosting |
+- **No database.** The whole dataset is 332 KB compressed, so the browser holds it. I timed five queries on 119,647 rows. MongoDB took about 24 ms without indexes, 0.3 to 5.7 ms with them, and this code took under 0.3 ms. Run it yourself with `npm run bench`.
+- **No forecast.** I tested two. Between 2015 and 2025, 53 country pairs went from under 1,000 refugees to over 5,000 in one year, and the trend line saw none of them coming. Run `npm run forecast`.
+- **No route lines.** The data has where people are from and where they live, not how they travelled.
+- **No "arrivals".** A change in a yearly count also includes returns, births, deaths and corrections. Answers say so.
 
-## Run the web app
+## Run it
 
-You need Node.js 20 or newer.
+You need Node 22.18 or newer.
 
 ```bash
-git clone https://github.com/doooooodlesssss/RefugeeRoutes.git
-cd RefugeeRoutes/client
 npm install
 npm run dev
 ```
 
-You don't need a database.
-
-To make a production build, run this inside `client`:
+In development, questions are read by the fixed rules. To run the AI too:
 
 ```bash
 npm run build
+npx wrangler pages dev
 ```
 
-## Run the chatbot
+| Command | What it does |
+|---|---|
+| `npm test` | Tests the data, country names, query checks and answers |
+| `npm run eval` | Scores the question answering |
+| `npm run bench` | Times the queries. Needs MongoDB: `docker run --rm -p 27017:27017 mongo:8` |
+| `npm run data:update` | Downloads, rebuilds and checks the data |
 
-The chatbot reads from a MongoDB collection named `coll`, with the same fields as `data.json`.
+## Put it online
 
-```bash
-git checkout chatbot
-pip install -r requirements.txt
-```
+It's set up for Cloudflare Pages. Connect the repo, set the build command to `npm run build` and the output folder to `dist`. [`wrangler.toml`](wrangler.toml) turns on Workers AI. On the free plan, requests fail once the daily allowance is used, and the site switches to the fixed rules.
 
-Create a `.env` file in the project root:
-
-```
-MONGO_URI=your-mongodb-connection-string
-DB_NAME=your-database-name
-GOOGLE_AI_KEY=your-google-ai-key
-```
-
-Then start it:
-
-```bash
-streamlit run app.py
-```
-
-Never commit `.env`. It's already in `.gitignore`.
-
-## Project structure
+## Layout
 
 ```
-client/     React web app
-  src/scenes/       pages: dashboard, predictions (Historic Trends), navbar
-  src/components/   shared pieces, including the charts
-  scripts/          builds the data summary
-server/     the dataset, plus an optional Express API the web app doesn't use
+pipeline/   download, build and check the data
+shared/     data, country names, query checks, answers (used by everything below)
+src/        the site
+functions/  the one server function, which asks the AI for a query
+eval/       questions, marking and results
+bench/      MongoDB comparison
 ```
 
-## Contributors
+## Credits
 
-- [doooooodlesssss](https://github.com/doooooodlesssss)
-- [kapish19](https://github.com/kapish19) (chatbot)
+- Built by [doooooodlesssss](https://github.com/doooooodlesssss).
+- The first version had a chatbot by [kapish19](https://github.com/kapish19). It's on the [`chatbot`](https://github.com/doooooodlesssss/RefugeeRoutes/tree/chatbot) branch, and its method is the baseline on the scorecard.
+- Figures: [UNHCR Refugee Data Finder](https://www.unhcr.org/refugee-statistics/), including UNRWA's counts. Population and income: [World Bank](https://data.worldbank.org/). Map shapes: Natural Earth.
+
+This project isn't affiliated with UNHCR. Borders and names on the map don't imply any opinion on the status of a territory.

@@ -1,0 +1,276 @@
+{
+  "from": 2000,
+  "to": 2025,
+  "fetched": "2026-12-26",
+  "rows": 119647,
+  "countries": 218,
+  "pairs": 8975,
+  "bytes": 966996,
+  "compressedBytes": 340070,
+  "totals": {
+    "2000": {
+      "refugees": 12129079,
+      "asylum": 947322,
+      "idps": 5998501,
+      "ooc": 1653841,
+      "returnedRefugees": 767383,
+      "returnedIdps": 369055,
+      "unrwa": 3806055
+    },
+    "2001": {
+      "refugees": 12116301,
+      "asylum": 943383,
+      "idps": 5096502,
+      "ooc": 1039510,
+      "returnedRefugees": 462396,
+      "returnedIdps": 240950,
+      "unrwa": 3926787
+    },
+    "2002": {
+      "refugees": 10593526,
+      "asylum": 1093121,
+      "idps": 4646641,
+      "ooc": 953319,
+      "returnedRefugees": 2426009,
+      "returnedIdps": 1179038,
+      "unrwa": 4025694
+    },
+    "2003": {
+      "refugees": 9592247,
+      "asylum": 995567,
+      "idps": 4181701,
+      "ooc": 905344,
+      "returnedRefugees": 1094889,
+      "returnedIdps": 237798,
+      "unrwa": 4136449
+    },
+    "2004": {
+      "refugees": 9572719,
+      "asylum": 884285,
+      "idps": 5426539,
+      "stateless": 1455861,
+      "ooc": 597042,
+      "returnedRefugees": 1434190,
+      "returnedIdps": 146516,
+      "unrwa": 4232510
+    },
+    "2005": {
+      "refugees": 8661293,
+      "asylum": 801119,
+      "idps": 6616791,
+      "stateless": 2383651,
+      "ooc": 960359,
+      "returnedRefugees": 1105477,
+      "returnedIdps": 519430,
+      "unrwa": 4349946
+    },
+    "2006": {
+      "refugees": 9876879,
+      "asylum": 740253,
+      "idps": 12794268,
+      "stateless": 5805941,
+      "ooc": 1045409,
+      "returnedRefugees": 733557,
+      "returnedIdps": 1864171,
+      "unrwa": 4448429
+    },
+    "2007": {
+      "refugees": 11390082,
+      "asylum": 739959,
+      "idps": 13740317,
+      "stateless": 2938538,
+      "ooc": 68615,
+      "returnedRefugees": 730573,
+      "returnedIdps": 2070118,
+      "unrwa": 4562820
+    },
+    "2008": {
+      "refugees": 10488915,
+      "asylum": 823932,
+      "idps": 14442227,
+      "stateless": 6573465,
+      "ooc": 166860,
+      "returnedRefugees": 603884,
+      "returnedIdps": 1361436,
+      "unrwa": 4671811
+    },
+    "2009": {
+      "refugees": 10395713,
+      "asylum": 988033,
+      "idps": 15628057,
+      "stateless": 6559572,
+      "ooc": 411691,
+      "returnedRefugees": 251413,
+      "returnedIdps": 2229540,
+      "unrwa": 4766670
+    },
+    "2010": {
+      "refugees": 10548835,
+      "asylum": 835969,
+      "idps": 14697804,
+      "stateless": 3463073,
+      "ooc": 1255578,
+      "returnedRefugees": 197579,
+      "returnedIdps": 2923233,
+      "unrwa": 4691079
+    },
+    "2011": {
+      "refugees": 10403937,
+      "asylum": 895692,
+      "idps": 15473378,
+      "stateless": 3477100,
+      "ooc": 1411844,
+      "returnedRefugees": 531868,
+      "returnedIdps": 3245804,
+      "unrwa": 4797723
+    },
+    "2012": {
+      "refugees": 10497017,
+      "asylum": 941498,
+      "idps": 17670368,
+      "stateless": 3335772,
+      "ooc": 1329600,
+      "returnedRefugees": 525902,
+      "returnedIdps": 1545486,
+      "unrwa": 4919917
+    },
+    "2013": {
+      "refugees": 11698233,
+      "asylum": 1162935,
+      "idps": 23925555,
+      "stateless": 3469268,
+      "ooc": 836073,
+      "returnedRefugees": 385651,
+      "returnedIdps": 1356182,
+      "unrwa": 5030049
+    },
+    "2014": {
+      "refugees": 14384289,
+      "asylum": 1794701,
+      "idps": 32274619,
+      "stateless": 3492255,
+      "ooc": 1052746,
+      "returnedRefugees": 126767,
+      "returnedIdps": 1822591,
+      "unrwa": 5149742
+    },
+    "2015": {
+      "refugees": 16110276,
+      "asylum": 3223458,
+      "idps": 37494172,
+      "stateless": 3687759,
+      "ooc": 870688,
+      "returnedRefugees": 201387,
+      "returnedIdps": 2317314,
+      "unrwa": 5241257
+    },
+    "2016": {
+      "refugees": 17184286,
+      "asylum": 2729520,
+      "idps": 36627127,
+      "stateless": 3242206,
+      "ooc": 803084,
+      "returnedRefugees": 552219,
+      "returnedIdps": 6511144,
+      "unrwa": 5340443
+    },
+    "2017": {
+      "refugees": 19940566,
+      "asylum": 3089508,
+      "idps": 39118516,
+      "stateless": 3853982,
+      "ooc": 1596125,
+      "returnedRefugees": 384887,
+      "returnedIdps": 4228971,
+      "unrwa": 5442947
+    },
+    "2018": {
+      "refugees": 20359553,
+      "asylum": 3501629,
+      "idps": 41425168,
+      "stateless": 3851981,
+      "oip": 2592947,
+      "ooc": 1182756,
+      "returnedRefugees": 519321,
+      "returnedIdps": 2312926,
+      "unrwa": 5545538
+    },
+    "2019": {
+      "refugees": 20414669,
+      "asylum": 4148141,
+      "idps": 43503362,
+      "stateless": 4217774,
+      "oip": 3582202,
+      "ooc": 3857179,
+      "returnedRefugees": 317181,
+      "returnedIdps": 5343793,
+      "unrwa": 5629829
+    },
+    "2020": {
+      "refugees": 20661846,
+      "asylum": 4184932,
+      "idps": 48557439,
+      "stateless": 4179331,
+      "oip": 3862102,
+      "ooc": 3940730,
+      "returnedRefugees": 250951,
+      "returnedIdps": 3184118,
+      "unrwa": 5703521
+    },
+    "2021": {
+      "refugees": 21327285,
+      "asylum": 4616135,
+      "idps": 51322623,
+      "stateless": 4338192,
+      "oip": 4406432,
+      "ooc": 4223095,
+      "returnedRefugees": 429234,
+      "returnedIdps": 5265622,
+      "unrwa": 5792907
+    },
+    "2022": {
+      "refugees": 29429078,
+      "asylum": 5442313,
+      "idps": 57321197,
+      "stateless": 4428314,
+      "oip": 5217456,
+      "ooc": 6008804,
+      "returnedRefugees": 999261,
+      "returnedIdps": 8324166,
+      "unrwa": 5887353
+    },
+    "2023": {
+      "refugees": 31637408,
+      "asylum": 6858501,
+      "idps": 63251367,
+      "stateless": 4358195,
+      "oip": 5755363,
+      "ooc": 5945550,
+      "returnedRefugees": 1126551,
+      "returnedIdps": 5092064,
+      "unrwa": 5968636
+    },
+    "2024": {
+      "refugees": 30958200,
+      "asylum": 8352713,
+      "idps": 68131711,
+      "stateless": 4360087,
+      "oip": 5875359,
+      "ooc": 3820662,
+      "returnedRefugees": 1615821,
+      "returnedIdps": 8219597,
+      "unrwa": 5914401
+    },
+    "2025": {
+      "refugees": 28461306,
+      "asylum": 8998098,
+      "idps": 64239352,
+      "stateless": 4477220,
+      "oip": 7177473,
+      "ooc": 2957025,
+      "returnedRefugees": 4362272,
+      "returnedIdps": 10308567,
+      "unrwa": 5964782
+    }
+  }
+}
