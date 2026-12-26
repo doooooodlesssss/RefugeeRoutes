@@ -17,7 +17,7 @@ export function SaveAnswer({ question, query, version }: { question: string; que
       setState({ step: "failed", message: "The answer wasn’t saved. Check your connection and try again." });
     }
   };
-  if (state.step === "saved") return <><a className="btn" href={`?view=answer&answer=${state.id}`}>Open saved answer</a><CopyLink id={state.id} /></>;
+  if (state.step === "saved") return <><a className="btn" href={`?view=answer&answer=${state.id}`}>Open saved answer</a><CopyLink to={`?view=answer&answer=${state.id}`} /></>;
   return (
     <>
       <button type="button" className="btn" disabled={state.step === "saving"} onClick={save}>{state.step === "saving" ? "Saving" : "Save this answer"}</button>

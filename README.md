@@ -72,7 +72,7 @@ UNHCR's API also returns mid-year counts labelled as a full year. The download s
 
 - **The server works out the figure itself.** The browser sends the question, the query and the version. The server runs the same checks and answer code (`shared/`) on figures from the database, so nobody can save a made-up number. The tests compare it with the browser on all 150 questions.
 - **Every version is in the database.** Each row holds one group and pair of countries, with its years, and says which versions it is good for. A revision only writes the rows it changes. Totals are stored ready-made, so an answer reads a few hundred rows at most, always through an index.
-- **Nothing about people.** There are no refugee records, and no visitor's name, address or IP. Saved questions are public, so they can only use words the site knows. That keeps out names, phone numbers and links.
+- **Nothing about people.** An answer holds no refugee records, and nothing about who saved it. Saved questions are public, so they can only use words the site knows. That keeps out names, phone numbers and links.
 - **Limits.** 1,000 new answers a day, so one busy day can't use up the free database. The same answer saved twice gets the same link.
 
 I chose Cloudflare D1 (SQLite) because it runs beside the site, needs no other account, and stops at its free limit instead of charging. It allows 100,000 rows written a day. One row for each figure would have needed about 600,000 with indexes. This layout needs about 37,000 for the first version.
@@ -81,6 +81,29 @@ I chose Cloudflare D1 (SQLite) because it runs beside the site, needs no other a
 |---|---|
 | `POST /api/answers` | Saves an answer. Takes `question`, `query` and `version` |
 | `GET /api/answers/:id` | Reads one back |
+
+## Accounts, teams and reports
+
+Signed-in people can put saved answers in a report, keep it private, work on it with a team, or share it with a link.
+
+| | Owner | Editor | Viewer | Anyone with the shared link |
+|---|---|---|---|---|
+| Read a team's reports | Yes | Yes | Yes | Only that report |
+| Add, change and share reports | Yes | Yes | No | No |
+| Delete reports, manage people | Yes | No | No | No |
+
+A personal report has one owner and nobody else can open it. People without access get "not found", so they can't tell whether a report exists.
+
+- **Passkeys, not passwords.** Sign-in uses the fingerprint, face or PIN that unlocks a device. The site stores a name the person picks and the public half of the passkey. It never asks for an email. A recovery code, shown once, gets someone back in after losing a device. [SimpleWebAuthn](https://simplewebauthn.dev) checks the signatures.
+- **No free text in reports.** A note about one refugee could put them in danger if it leaked, so there is nowhere to write one. Titles can only use words the site knows.
+- **Rules live in the database writes.** Each write checks the person's role as it happens, so someone removed a moment ago can't finish a change. The tests try every role against every action.
+- **Secrets are stored as fingerprints.** Session tokens, recovery codes and invitation links are hashed. A shared report's link isn't, so its editors can copy it again.
+- **Two people can edit safely.** Saving over someone else's newer version is refused.
+- **Risky changes ask again.** Deleting an account, adding a passkey or getting a new recovery code needs the passkey used in the last ten minutes.
+
+Passkeys belong to one web address. Moving the site to a new domain would lock people out until they use a recovery code there.
+
+Not done yet: limits for each visitor. Today's limits are for the whole site, such as 500 new accounts a day.
 
 ## Decisions
 
@@ -108,7 +131,7 @@ npx wrangler pages dev
 
 | Command | What it does |
 |---|---|
-| `npm test` | Tests the data, saved versions, country names, query checks and answers |
+| `npm test` | Tests the data, saved versions, country names, query checks, answers, and who can see and edit what |
 | `npm run eval` | Scores the question answering |
 | `npm run bench` | Times the queries. Needs MongoDB: `docker run --rm -p 27017:27017 mongo:8` |
 | `npm run data:update` | Downloads, rebuilds and checks the data |
@@ -116,7 +139,7 @@ npx wrangler pages dev
 
 ## Put it online
 
-It runs on Cloudflare Pages. Pushing to GitHub doesn't publish it; this does. The database goes first, so the site never shows a version it can't save from:
+It runs on Cloudflare Pages. Pushing to GitHub doesn't publish it; this does. The database goes first, so the site never needs a table or a version that isn't there:
 
 ```bash
 npm run db:load -- --remote
@@ -133,7 +156,7 @@ pipeline/   download, build, check and version the data
 shared/     data, country names, query checks, answers (used by everything below)
 src/        the site
 functions/  the web addresses: ask the AI for a query, save and read answers
-server/     saved answers, worked out from the database
+server/     saved answers, accounts, teams and reports
 migrations/ the database tables
 eval/       questions, marking and results
 bench/      MongoDB comparison

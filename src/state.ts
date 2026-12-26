@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { MEASURES, type Dataset, type Measure, type Role } from "../shared/data.ts";
 
-export const VIEWS = ["map", "carry", "changes", "scorecard", "about", "answer"] as const;
+export const VIEWS = ["map", "carry", "changes", "scorecard", "about", "answer", "desk", "report", "team", "join", "shared"] as const;
 export type View = (typeof VIEWS)[number];
 
 export type State = {
@@ -18,9 +18,12 @@ export type State = {
   question: string;
   /** A saved answer to show. */
   answer: string;
+  /** The report, shared report or team to show. */
+  id: string;
 };
+const WITH_ID: readonly View[] = ["report", "team", "shared"];
 
-const defaults = (data: Dataset): State => ({ view: "map", country: null, by: "host", group: "refugees", year: data.to, hidden: false, question: "", answer: "" });
+const defaults = (data: Dataset): State => ({ view: "map", country: null, by: "host", group: "refugees", year: data.to, hidden: false, question: "", answer: "", id: "" });
 
 function read(data: Dataset): State {
   const p = new URLSearchParams(location.search);
@@ -38,6 +41,7 @@ function read(data: Dataset): State {
     hidden: p.get("hidden") === "1",
     question: p.get("q") ?? "",
     answer: p.get("answer") ?? "",
+    id: p.get("id") ?? "",
   };
 }
 
@@ -52,6 +56,7 @@ function write(state: State, data: Dataset): string {
   if (state.hidden) p.set("hidden", "1");
   if (state.question) p.set("q", state.question);
   if (state.view === "answer") p.set("answer", state.answer);
+  if (WITH_ID.includes(state.view)) p.set("id", state.id);
   return p.size ? `?${p}` : location.pathname;
 }
 

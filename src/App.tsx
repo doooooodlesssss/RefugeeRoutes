@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { Dataset, type RawDataset } from "../shared/data.ts";
 import { CountryNames } from "../shared/names.ts";
 import { useUrlState, type View } from "./state.ts";
@@ -9,7 +9,11 @@ import { ScorecardView } from "./views/ScorecardView.tsx";
 import { AnswerView } from "./views/AnswerView.tsx";
 import { AboutView } from "./views/AboutView.tsx";
 
-const PAGES: [View, string][] = [["map", "Map"], ["carry", "Who carries the most"], ["changes", "Changes"], ["scorecard", "Scorecard"], ["about", "About"]];
+// Most visitors never sign in, so this part only loads when it is needed.
+const DeskPages = lazy(() => import("./views/DeskView.tsx"));
+const DESK: readonly View[] = ["desk", "report", "team", "join", "shared"];
+
+const PAGES: [View, string][] = [["map", "Map"], ["carry", "Who carries the most"], ["changes", "Changes"], ["scorecard", "Scorecard"], ["desk", "Reports"], ["about", "About"]];
 
 export function App() {
   const [data, setData] = useState<Dataset | null>(null);
@@ -61,6 +65,7 @@ function Loaded({ data }: { data: Dataset }) {
         {state.view === "changes" && <ChangesView data={data} />}
         {state.view === "scorecard" && <ScorecardView />}
         {state.view === "answer" && <AnswerView id={state.answer} data={data} change={change} />}
+        {DESK.includes(state.view) && <Suspense fallback={<p role="status">Loading</p>}><DeskPages state={state} data={data} change={change} /></Suspense>}
         {state.view === "about" && <AboutView data={data} />}
       </main>
       <footer className="container foot">

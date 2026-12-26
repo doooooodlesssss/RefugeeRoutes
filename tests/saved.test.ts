@@ -1,49 +1,31 @@
 // Runs the real tables, loader and API code on SQLite, which is what the live database (D1) is built on.
-import { readdirSync, readFileSync } from "node:fs";
-import { DatabaseSync, type SQLInputValue } from "node:sqlite";
+import { readFileSync } from "node:fs";
+import type { DatabaseSync } from "node:sqlite";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { onRequestGet } from "../functions/api/answers/[id].ts";
 import { onRequestPost } from "../functions/api/answers/index.ts";
 // @ts-expect-error plain JavaScript, checked by the tests below
 import { seriesOf, versionSql } from "../pipeline/database.mjs";
 import { DAILY_LIMIT, readAnswer, saveAnswer, type SavedAnswer } from "../server/answers.ts";
-import { answerFrom, findVersion, type Database, type Statement } from "../server/stored.ts";
+import { answerFrom, findVersion, type Database } from "../server/stored.ts";
 import { runQuery } from "../shared/answer.ts";
-import { Dataset, type RawDataset } from "../shared/data.ts";
+import { Dataset } from "../shared/data.ts";
 import { CountryNames } from "../shared/names.ts";
 import { interpret, type RawQuery } from "../shared/query.ts";
 import { rulesQuery } from "../shared/rules.ts";
+import { file, newDatabase, raw } from "./database.ts";
 
-const file = (path: string) => new URL(`../${path}`, import.meta.url);
-const raw: RawDataset = JSON.parse(readFileSync(file("public/data/refugees.json"), "utf8"));
 const data = new Dataset(raw), names = new CountryNames(data);
-const V1 = { id: 1, downloaded: "2026-12-26", hash: "one" }, V2 = { id: 2, downloaded: "2027-07-03", hash: "two" };
-const first: { sql: string; rows: number; inserted: number } = versionSql(raw, V1, null);
+const V2 = { id: 2, downloaded: "2027-07-03", hash: "two" };
 
 /** Syrians in Germany in 2016 go up by 1,000. */
 const revised = structuredClone(raw);
 const pair = revised.series.find(([o, h, m]) => raw.countries[o].iso === "SYR" && raw.countries[h].iso === "DEU" && m === 0)!;
 pair[4 + 2016 - raw.from - pair[3]] += 1000;
-const second: typeof first = versionSql(revised, V2, raw);
+const second: { sql: string; inserted: number } = versionSql(revised, V2, raw);
 
-/** The small part of D1's interface the server uses. */
-function d1(sqlite: DatabaseSync): Database & { asked: { sql: string; values: SQLInputValue[] }[] } {
-  const asked: { sql: string; values: SQLInputValue[] }[] = [];
-  const prepare = (sql: string, values: SQLInputValue[] = []): Statement => ({
-    bind: (...v) => prepare(sql, v as SQLInputValue[]),
-    all: async <T,>() => { asked.push({ sql, values }); return { results: sqlite.prepare(sql).all(...values) as T[] }; },
-    first: async <T,>() => { asked.push({ sql, values }); return (sqlite.prepare(sql).get(...values) as T) ?? null; },
-    run: async () => { asked.push({ sql, values }); return sqlite.prepare(sql).run(...values); },
-  });
-  return { prepare, batch: async <T,>(all: Statement[]) => Promise.all(all.map((s) => s.all<T>())), asked };
-}
-let sqlite: DatabaseSync, db: ReturnType<typeof d1>;
-beforeEach(() => {
-  sqlite = new DatabaseSync(":memory:");
-  for (const f of readdirSync(file("migrations/")).sort()) sqlite.exec(readFileSync(file(`migrations/${f}`), "utf8"));
-  sqlite.exec(first.sql);
-  db = d1(sqlite);
-});
+let sqlite: DatabaseSync, db: ReturnType<typeof newDatabase>["db"];
+beforeEach(() => { ({ sqlite, db } = newDatabase()); });
 const save = (question: string, over: Record<string, unknown> = {}, now?: Date) => saveAnswer(db, { question, query: rulesQuery(question, names, data.to), version: 1, ...over }, now);
 const saved = async (...args: Parameters<typeof save>) => { const { status, body } = await save(...args); expect(body).not.toHaveProperty("error"); expect(status).toBe(200); return body as SavedAnswer; };
 const inUse = (version: number) => new Map(sqlite.prepare("SELECT * FROM series WHERE from_version <= ? AND (to_version IS NULL OR to_version > ?)").all(version, version)
