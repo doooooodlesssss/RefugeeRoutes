@@ -22,7 +22,15 @@ npm run eval -- --system prompt
 ## The two sets
 
 - `questions/dev.json` has 100 questions. The rules and the prompt were tuned on them, so scores here are flattering.
-- `questions/held-out.json` is for 50 questions nobody has tuned against. **It's empty until it's written by hand.** Write it before looking at any model output, run it once with `--set held-out`, and publish what you get.
+- `questions/held-out.json` has 50 questions nobody tuned against. OpenAI's gpt-oss-120b wrote them from the brief in [`questions/held-out-prompt.txt`](questions/held-out-prompt.txt). It never saw the code or the tuning questions. All 50 were kept, word for word.
+
+Claude, which also helped build this project, set the right answers. They were committed before any method was run on them. The rules it followed:
+
+- If the site has no way to give what was asked, such as "which country ranked 4th?", the right move is to say no.
+- "Change in", "increase" and "how many more" want the difference. "How did it change", "versus" and "trend" want the series.
+- A name that belongs to exactly one country, such as Guinea or Georgia, isn't ambiguous, even where the author labelled it so.
+
+Run this set once. If the system is changed because of what it got wrong, these stop being unseen questions and new ones are needed.
 
 A question looks like this. Country codes are ISO 3-letter codes, and anything left out takes the default in `fullQuery`.
 
