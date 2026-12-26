@@ -9,3 +9,4 @@ dist/
 pipeline/.cache/
 pipeline/.out/
 .hallmark/
+.vite/

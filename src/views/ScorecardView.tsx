@@ -17,14 +17,14 @@ export function ScorecardView() {
   if (!data) return <p role="status">Loading the scorecard</p>;
   const run = (system: Run["system"], set: Run["set"]) => data.runs.find((r) => r.system === system && r.set === set);
   const score = (r?: Run) => (r ? `${r.right} of ${r.total}` : "Not run yet");
-  const final = run("query", "held-out");
+  const final = run("query", "held-out"), practice = run("query", "dev");
   const detailed = data.runs.filter((r) => r.set === "held-out" || !run(r.system, "held-out"));
 
   return (
     <>
       <div className="headline"><div>
-        <h1>{final ? `The AI got ${final.right} of ${final.total} unseen questions right` : "The AI hasn’t been scored yet"}</h1>
-        <p className="lead">{final ? "These questions were never used to tune it. Every miss is listed below." : "The test is built, and the fixed rules have been through it. The AI's score goes here once it has been run."}</p>
+        <h1>{final ? `The AI got ${final.right} of ${final.total} unseen questions right` : practice ? `The AI got ${practice.right} of ${practice.total} practice questions right` : "The AI hasn’t been scored yet"}</h1>
+        <p className="lead">{final ? "These questions were never used to tune it. Every miss is listed below." : practice ? "It was tuned on these questions, so expect it to do worse on new ones. The fair test, on questions it has never seen, hasn’t been run yet." : "The test is built, and the fixed rules have been through it. The AI’s score goes here once it has been run."}</p>
       </div></div>
       <section className="sheet pad">
         <table className="scores">
