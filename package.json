@@ -13,7 +13,7 @@
     "preview": "vite preview",
     "lint": "eslint .",
     "test": "vitest run",
-    "data:update": "npm run data:fetch && npm run data:build && npm run data:check -- --publish",
+    "data:update": "npm run data:fetch -- --fresh && npm run data:build && npm run data:check -- --publish",
     "data:fetch": "node pipeline/fetch.mjs",
     "data:build": "node pipeline/build.mjs",
     "data:check": "node pipeline/check.mjs",

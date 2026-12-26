@@ -4,10 +4,11 @@ import { CountryNames } from "../shared/names.ts";
 import { useUrlState, type View } from "./state.ts";
 import { MapView } from "./views/MapView.tsx";
 import { CarryView } from "./views/CarryView.tsx";
+import { ChangesView } from "./views/ChangesView.tsx";
 import { ScorecardView } from "./views/ScorecardView.tsx";
 import { AboutView } from "./views/AboutView.tsx";
 
-const PAGES: [View, string][] = [["map", "Map"], ["carry", "Who carries the most"], ["scorecard", "Scorecard"], ["about", "About"]];
+const PAGES: [View, string][] = [["map", "Map"], ["carry", "Who carries the most"], ["changes", "Changes"], ["scorecard", "Scorecard"], ["about", "About"]];
 
 export function App() {
   const [data, setData] = useState<Dataset | null>(null);
@@ -56,6 +57,7 @@ function Loaded({ data }: { data: Dataset }) {
       <main id="main" className="container" tabIndex={-1}>
         {state.view === "map" && <MapView data={data} names={names} state={state} change={change} />}
         {state.view === "carry" && <CarryView data={data} state={state} change={change} />}
+        {state.view === "changes" && <ChangesView data={data} />}
         {state.view === "scorecard" && <ScorecardView />}
         {state.view === "about" && <AboutView data={data} />}
       </main>

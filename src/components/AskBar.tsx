@@ -112,7 +112,7 @@ function Evidence({ query, answer, data, readBy }: { query: Query; answer: Answe
         <dt>From</dt><dd>{names(query.origins)}</dd>
         <dt>Living in</dt><dd>{names(query.hosts)}</dd>
         <dt>Counted</dt><dd>{query.start ? `End of ${query.start} to end of ${query.end}` : `End of ${query.end}`}</dd>
-        <dt>Source</dt><dd>UNHCR, downloaded {data.fetched}</dd>
+        <dt>Source</dt><dd>UNHCR, downloaded {data.fetched} (version {data.version})</dd>
         <dt>Question read by</dt><dd>{readBy === "ai" ? "An AI model, which wrote the query but none of the figures" : "Fixed rules, because the AI model wasn't available"}</dd>
       </dl>
     </div>

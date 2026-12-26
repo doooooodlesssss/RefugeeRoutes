@@ -8,5 +8,5 @@ export default tseslint.config(
   js.configs.recommended,
   ...tseslint.configs.recommended,
   { files: ["src/**/*.{ts,tsx}"], plugins: { "react-hooks": reactHooks }, rules: reactHooks.configs.recommended.rules, languageOptions: { globals: globals.browser } },
-  { files: ["pipeline/**/*.mjs"], languageOptions: { globals: globals.node } },
+  { files: ["pipeline/**/*.mjs", "tests/**/*.mjs"], languageOptions: { globals: globals.node } },
 );
