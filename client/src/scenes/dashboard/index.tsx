@@ -1,61 +1,15 @@
 import { Box, useMediaQuery } from "@mui/material";
-import Row1 from "./Row1";
-import Row2 from "./Row2";
-import Row3 from "./Row3";
+import Charts from "./Charts";
 import YearSelector from "@/components/YearSelector";
 import { YearFilterProvider } from "@/components/YearFilterContext";
 
 const gridTemplateLargeScreens = `
   "year year year"
   "a b c"
-  "a b c"
-  "a b c"
-  "a b c"
-  "a b c"
-  "a b c"
-  "g h i"
-  "g h i"
-  "g h i"
-  "g h i"
-  "g h i"
-  "g h i"
-  "g h i"
   "g h i"
 `;
 
-const gridTemplateSmallScreens = `
-  "year"
-  "a"
-  "a"
-  "a"
-  "a"
-  "b"
-  "b"
-  "b"
-  "b"
-  "c"
-  "c"
-  "c"
-  "d"
-  "d"
-  "d"
-  "e"
-  "e"
-  "f"
-  "f"
-  "f"
-  "g"
-  "g"
-  "g"
-  "h"
-  "h"
-  "h"
-  "h"
-  "i"
-  "i"
-  "j"
-  "j"
-`;
+const gridTemplateSmallScreens = `"year" "a" "b" "c" "g" "h" "i"`;
 
 const Dashboard = () => {
   const isAboveMediumScreens = useMediaQuery("(min-width: 1200px)");
@@ -63,36 +17,21 @@ const Dashboard = () => {
   return (
     <YearFilterProvider>
       <Box
-        width="103%"
-        minHeight="100vh"
+        width="100%"
         display="grid"
         gap="1.5rem"
-        sx={
-          isAboveMediumScreens
-            ? {
-                gridTemplateColumns: "1fr 1fr 1fr",
-                gridTemplateAreas: gridTemplateLargeScreens,
-                gridAutoRows: "auto", 
-              }
-            : {
-                gridTemplateAreas: gridTemplateSmallScreens,
-                gridAutoRows: "auto",
-                gridAutoColumns: "1fr",
-              }
-        }
+        sx={{
+          gridTemplateColumns: isAboveMediumScreens ? "repeat(3, minmax(0, 1fr))" : "minmax(0, 1fr)",
+          gridTemplateAreas: isAboveMediumScreens ? gridTemplateLargeScreens : gridTemplateSmallScreens,
+        }}
       >
-        <Box gridArea="year" sx={{ display: 'flex', justifyContent: 'center' }}>
+        <Box gridArea="year" minWidth={0}>
           <YearSelector />
         </Box>
-
-        <Row1 />
-        <Row2 />
-        <Row3 />
+        <Charts />
       </Box>
     </YearFilterProvider>
   );
 };
 
 export default Dashboard;
-
-

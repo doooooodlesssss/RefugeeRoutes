@@ -7,8 +7,11 @@ interface YearFilterContextType {
 
 const YearFilterContext = createContext<YearFilterContextType | undefined>(undefined);
 
+// Latest year in the dataset (2000-2024)
+const LATEST_YEAR = 2024;
+
 export const YearFilterProvider: React.FC<{children: React.ReactNode}> = ({ children }) => {
-  const [selectedYear, setSelectedYear] = useState<number>(new Date().getFullYear());
+  const [selectedYear, setSelectedYear] = useState<number>(LATEST_YEAR);
   
   return (
     <YearFilterContext.Provider value={{ selectedYear, setSelectedYear }}>

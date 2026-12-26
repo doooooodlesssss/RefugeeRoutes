@@ -1,5 +1,0 @@
-{
-  "dependencies": {
-    "@mongodb-js/charts-embed-dom": "^3.3.1"
-  }
-}
