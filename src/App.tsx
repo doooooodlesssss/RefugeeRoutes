@@ -7,6 +7,7 @@ import { CarryView } from "./views/CarryView.tsx";
 import { ChangesView } from "./views/ChangesView.tsx";
 import { ScorecardView } from "./views/ScorecardView.tsx";
 import { AnswerView } from "./views/AnswerView.tsx";
+import { DesignView } from "./views/DesignView.tsx";
 import { AboutView } from "./views/AboutView.tsx";
 
 // Most visitors never sign in, so this part only loads when it is needed.
@@ -69,11 +70,12 @@ function Loaded({ data }: { data: Dataset }) {
         {state.view === "scorecard" && <ScorecardView />}
         {state.view === "answer" && <AnswerView id={state.answer} data={data} change={change} />}
         {DESK.includes(state.view) && <Suspense fallback={<p role="status">Loading</p>}><DeskPages state={state} data={data} change={change} /></Suspense>}
+        {state.view === "design" && <DesignView />}
         {state.view === "about" && <AboutView data={data} />}
       </main>
       <footer className="container foot">
         <p>Figures: <a href="https://www.unhcr.org/refugee-statistics/">UNHCR Refugee Data Finder</a>, including UNRWA's counts. Population and income: <a href="https://data.worldbank.org/">World Bank</a>. Map shapes: Natural Earth. Borders and names don’t imply any opinion on the status of a territory. This project isn’t affiliated with UNHCR.</p>
-        <p><a href="https://github.com/doooooodlesssss/RefugeeRoutes">Code on GitHub</a></p>
+        <p><a href="?view=design">How it’s built</a>. <a href="https://github.com/doooooodlesssss/RefugeeRoutes">Code on GitHub</a></p>
       </footer>
     </>
   );

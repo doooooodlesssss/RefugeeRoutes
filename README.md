@@ -101,8 +101,6 @@ A personal report has one owner and nobody else can open it. People without acce
 - **Two people can edit safely.** Saving over someone else's newer version is refused.
 - **Risky changes ask again.** Deleting an account, adding a passkey or getting a new recovery code needs the passkey used in the last ten minutes.
 
-Not done yet: limits for each visitor. Today's limits are for the whole site, such as 500 new accounts a day.
-
 ## When a figure changes
 
 UNHCR revises its numbers. When a new version arrives, everyone with an affected report is told "The figure in your report changed", with the figure before and now. Editors can swap in the new one. Readers of a shared report see the change too.
@@ -119,6 +117,16 @@ A scheduled job ([`server/alerts.ts`](server/alerts.ts)) runs every minute:
 - **Several versions at once** give one alert, not one each.
 - **On the site only.** There are no emails, because the site doesn't have any addresses.
 - **Three answers a run,** to stay inside Cloudflare's free limits. That is about 4,000 a day.
+
+## Running it
+
+The site explains its choices, limits and weak spots on [How it's built](https://refugee-routes.pages.dev/?view=design).
+
+- **Tests.** Every pull request runs the unit tests, and a real Chrome that signs up with a passkey, builds and shares a report, publishes a made-up revision and follows the alert.
+- **Limits for each visitor** ([`server/limits.ts`](server/limits.ts)), on top of the daily limits for the whole site. IP addresses are never stored. Each is scrambled with a random key that is deleted when the day ends. During that day, someone with access to the database could test whether a given address had visited.
+- **Error tracking** ([`server/errors.ts`](server/errors.ts)). Errors on the server, in the job and in visitors' browsers are recorded by kind, without anything people typed. `npm run errors` lists them.
+- **An hourly check.** A GitHub job reads `/api/health`. If the site is down, the alerts job is late or something new broke, the run fails and GitHub emails the owner. GitHub turns off scheduled jobs in a public repo after 60 days without a commit.
+- **A load test** ([`load/run.ts`](load/run.ts)). It sends requests on a fixed schedule and times each from when it was due, so a slow site can't hide. The published results are from before the visitor limits. Run against the live site now, "Work out an answer" is turned away after 60 requests, which the results count as failed.
 
 ## Moving the site
 
@@ -151,6 +159,9 @@ npx wrangler pages dev
 | Command | What it does |
 |---|---|
 | `npm test` | Tests the data, saved versions, country names, query checks, answers, and who can see and edit what |
+| `npm run test:browser` | Follows a figure through the whole site in Chrome |
+| `npm run load` | Sends the live site 3,840 requests and times them. This uses up some of the free daily allowance |
+| `npm run errors` | Lists what has gone wrong on the live site |
 | `npm run eval` | Scores the question answering |
 | `npm run bench` | Times the queries. Needs MongoDB: `docker run --rm -p 27017:27017 mongo:8` |
 | `npm run data:update` | Downloads, rebuilds and checks the data |
@@ -181,6 +192,8 @@ jobs/       the scheduled job that sends alerts
 migrations/ the database tables
 eval/       questions, marking and results
 bench/      MongoDB comparison
+e2e/        the test in a real browser
+load/       the load test
 ```
 
 ## Credits

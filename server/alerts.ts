@@ -2,6 +2,7 @@
 // Nothing is remembered between runs except what is in the database, so a run can stop anywhere and the next one carries on.
 import { runQuery } from "../shared/answer.ts";
 import type { Query } from "../shared/query.ts";
+import { recordError } from "./errors.ts";
 import { readVersion, runOn, type Database } from "./stored.ts";
 import { signedIn, type Visit } from "./visit.ts";
 
@@ -59,7 +60,7 @@ async function check(db: Database, { answer, base, query }: Open, version: numbe
     await db.prepare("UPDATE checks SET changed = ?, before = ?, after = ? WHERE answer = ? AND base = ? AND version = ?").bind(before === after ? 0 : 1, before, after, answer, base, version).run();
   } catch (error) {
     // One answer that can't be checked must not hold up everyone else. It is tried again, then the report says so.
-    console.error("An answer couldn't be checked", { answer, base, version }, error);
+    await recordError(db, "alerts, one answer", error);
   }
 }
 

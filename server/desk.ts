@@ -1,6 +1,8 @@
 // The signed-in part of the site: one table of addresses, and the checks every request goes through.
 import * as accounts from "./accounts.ts";
 import * as alerts from "./alerts.ts";
+import { recordError } from "./errors.ts";
+import { limit, type Limited } from "./limits.ts";
 import * as reports from "./reports.ts";
 import type { Database } from "./stored.ts";
 import * as teams from "./teams.ts";
@@ -39,6 +41,10 @@ const ROUTES: [method: string, path: string, work: Work][] = [
 ];
 const MATCHERS = ROUTES.map(([method, path, work]) => ({ method, work, pattern: new RegExp(`^${path.replace(/:(\w+)/g, "(?<$1>[\\w-]{1,1400})")}$`) }));
 
+/** Guessing at codes and links is held back more than ordinary changes. Reading isn't counted, because counting costs more than the read. */
+const countedAs = (path: string, { purpose }: Record<string, unknown>): Limited[] =>
+  path === "passkey/begin" ? (purpose === "new" ? ["signin", "signup"] : ["signin"]) : path.startsWith("invites/") ? ["signin"] : ["change"];
+
 const MAX_BODY = 20_000;
 export const COOKIE = "__Host-session";
 
@@ -61,6 +67,7 @@ export async function handle(request: Request, path: string, db: Database | unde
       if (text.length > MAX_BODY) throw new Refusal(413, "too_long", "That is too long to save.");
       try { const read: unknown = text ? JSON.parse(text) : {}; if (read && typeof read === "object" && !Array.isArray(read)) body = read as typeof body; else throw new Error(); } catch { throw new Refusal(400, "bad_request", "That request can’t be read."); }
     }
+    if (request.method !== "GET") for (const what of countedAs(path, body)) await limit(db, request, what, now);
     const token = (request.headers.get("cookie") ?? "").split(/;\s*/).find((c) => c.startsWith(`${COOKIE}=`))?.slice(COOKIE.length + 1) || null;
     const visit: Visit = {
       db, now, body, token, origin: url.origin, host: url.hostname,
@@ -69,7 +76,7 @@ export async function handle(request: Request, path: string, db: Database | unde
     return send(200, await route.work(visit, route.match.groups?.id ?? "", route.match.groups?.sub ?? "") ?? {});
   } catch (error) {
     if (error instanceof Refusal) return send(error.status, { error: error.code, message: error.message });
-    console.error("Desk request failed", error);
+    await recordError(db, "accounts and reports", error, now);
     return send(503, { error: "unavailable", message: "This isn’t available right now. Try again later." });
   }
 }

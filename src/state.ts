@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { MEASURES, type Dataset, type Measure, type Role } from "../shared/data.ts";
 
-export const VIEWS = ["map", "carry", "changes", "scorecard", "about", "answer", "desk", "report", "team", "join", "shared"] as const;
+export const VIEWS = ["map", "carry", "changes", "scorecard", "about", "design", "answer", "desk", "report", "team", "join", "shared"] as const;
 export type View = (typeof VIEWS)[number];
 
 export type State = {
