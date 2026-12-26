@@ -44,9 +44,14 @@ export function AboutView({ data }: { data: Dataset }) {
           <tbody>{forecast.map((f) => <tr key={f.year}><th scope="row">{f.year}</th><td className="num">{f.sameAsLastYear.toFixed(1)}%</td><td className="num">{f.trendLine.toFixed(1)}%</td><td className="num">{f.sudden}</td></tr>)}</tbody>
         </table>
       </section>}
+      <section className="detail">
+        <h2>What an account stores</h2>
+        <p>The name you type, the public half of your passkey, and your teams and reports. There’s no email, password or phone number, and the site doesn’t save IP addresses. The secret half of a passkey never leaves your devices.</p>
+        <p>A report holds a title and saved answers. It has no space for notes, because a leaked note about one refugee could put them in danger. Deleting your account deletes your own reports and their links. Reports you made for a team stay with the team.</p>
+      </section>
       {bench && <section className="detail">
         <h2>Why the map doesn’t need a database</h2>
-        <p>Your browser holds all the figures, so the map and answers don’t wait for a server. Only saved answers use a database. These are the same queries, run {whole(bench.repeats)} times each on {whole(bench.rows)} rows. The table shows the typical time in milliseconds, measured on {bench.machine}. The database figures don’t include the internet trip a real visitor would add.</p>
+        <p>Your browser holds all the figures, so the map and answers don’t wait for a server. Only saved answers, reports and accounts use a database. These are the same queries, run {whole(bench.repeats)} times each on {whole(bench.rows)} rows. The table shows the typical time in milliseconds, measured on {bench.machine}. The database figures don’t include the internet trip a real visitor would add.</p>
         <table>
           <thead><tr><th scope="col">Query</th><th scope="col" className="num">MongoDB</th><th scope="col" className="num">MongoDB, indexed</th><th scope="col" className="num">This site’s code</th></tr></thead>
           <tbody>{bench.queries.map((q) => <tr key={q.name}><th scope="row">{q.name}</th><td className="num">{ms(q.plain)}</td><td className="num">{ms(q.indexed)}</td><td className="num">{ms(q.browser)}</td></tr>)}</tbody>

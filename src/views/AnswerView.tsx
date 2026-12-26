@@ -1,9 +1,12 @@
+import { lazy, Suspense } from "react";
 import type { SavedAnswer } from "../../server/answers.ts";
 import { formatNumber, type Answer } from "../../shared/answer.ts";
 import type { Dataset } from "../../shared/data.ts";
 import { CopyLink } from "../components/CopyLink.tsx";
 import type { SetState } from "../state.ts";
 import { useJson } from "../useJson.ts";
+
+const AddToReport = lazy(() => import("../components/AddToReport.tsx"));
 
 export function AnswerView({ id, data, change }: { id: string; data: Dataset; change: SetState }) {
   const { data: saved, failed } = useJson<SavedAnswer>(`./api/answers/${encodeURIComponent(id)}`);
@@ -21,10 +24,11 @@ export function AnswerView({ id, data, change }: { id: string; data: Dataset; ch
         <p className="answer-line">{saved.sentence}</p>
         {saved.notes.map((note) => <p key={note} className="answer-note">{note}</p>)}
         <div className="answer-actions">
-          <CopyLink id={saved.id} />
+          <CopyLink to={`?view=answer&answer=${saved.id}`} />
           <button type="button" className="link" onClick={() => change({ view: "map", answer: "", question: saved.question })}>Ask this again</button>
         </div>
       </section>
+      <Suspense><AddToReport answer={saved.id} /></Suspense>
       {data.version > saved.version && <p className="answer-note">This answer uses version {saved.version} of the figures. The site is now on version {data.version}, so asking again may give a different figure.</p>}
       <section className="detail">
         <h2>Where it comes from</h2>

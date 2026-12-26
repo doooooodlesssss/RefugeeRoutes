@@ -24,13 +24,15 @@ async function idFor(parts: unknown): Promise<string> {
   return bits.match(/.{5}/g)!.map((five) => "abcdefghijklmnopqrstuvwxyz234567"[parseInt(five, 2)]).join("");
 }
 
-type Stored = { id: string; question: string; query: string; sentence: string; figure: number; unit: string; details: string; source: string; version: number; downloaded: string; created_at: string };
+export type StoredAnswer = { id: string; question: string; query: string; sentence: string; figure: number; unit: string; details: string; source: string; version: number; downloaded: string; created_at: string };
+export const ANSWER_COLUMNS = "answers.*, versions.downloaded";
+export function toAnswer({ details, created_at: savedAt, query, ...rest }: StoredAnswer): SavedAnswer {
+  return { ...rest, ...(JSON.parse(details) as { rows: Row[]; notes: string[] }), query: JSON.parse(query), savedAt };
+}
 
 export async function readAnswer(db: Database, id: string): Promise<Outcome> {
-  const row = ID.test(id) ? await db.prepare("SELECT answers.*, versions.downloaded FROM answers JOIN versions ON versions.id = answers.version WHERE answers.id = ?").bind(id).first<Stored>() : null;
-  if (!row) return no(404, "not_found", "There is no saved answer at this link.");
-  const { details, created_at: savedAt, query, ...rest } = row;
-  return { status: 200, body: { ...rest, ...(JSON.parse(details) as { rows: Row[]; notes: string[] }), query: JSON.parse(query), savedAt } };
+  const row = ID.test(id) ? await db.prepare(`SELECT ${ANSWER_COLUMNS} FROM answers JOIN versions ON versions.id = answers.version WHERE answers.id = ?`).bind(id).first<StoredAnswer>() : null;
+  return row ? { status: 200, body: toAnswer(row) } : no(404, "not_found", "There is no saved answer at this link.");
 }
 
 export async function saveAnswer(db: Database, input: unknown, now = new Date()): Promise<Outcome> {
