@@ -11,6 +11,17 @@ export const raw: RawDataset = JSON.parse(readFileSync(file("public/data/refugee
 export const V1 = { id: 1, downloaded: "2026-12-26", hash: "one" };
 const first: { sql: string } = versionSql(raw, V1, null);
 
+/** A copy of the figures with some of them changed: [from, living in, group, year, add]. */
+export function revise(base: RawDataset, ...edits: [string, string, number, number, number][]): RawDataset {
+  const next = structuredClone(base);
+  for (const [from, host, group, year, add] of edits) {
+    const pair = next.series.find(([o, h, m]) => base.countries[o].iso === from && base.countries[h].iso === host && m === group)!;
+    pair[4 + year - base.from - pair[3]] += add;
+  }
+  return next;
+}
+export const versionOf = (dataset: RawDataset, id: number, before: RawDataset): string => versionSql(dataset, { id, downloaded: `2027-0${id}-03`, hash: `v${id}` }, before).sql;
+
 /** The small part of D1's interface the server uses. Like D1, a batch happens completely or not at all. */
 export function d1(sqlite: DatabaseSync): Database & { asked: { sql: string; values: SQLInputValue[] }[] } {
   const asked: { sql: string; values: SQLInputValue[] }[] = [], ready = new Map<Statement, () => unknown[]>();

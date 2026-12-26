@@ -101,9 +101,28 @@ A personal report has one owner and nobody else can open it. People without acce
 - **Two people can edit safely.** Saving over someone else's newer version is refused.
 - **Risky changes ask again.** Deleting an account, adding a passkey or getting a new recovery code needs the passkey used in the last ten minutes.
 
-Passkeys belong to one web address. Moving the site to a new domain would lock people out until they use a recovery code there.
-
 Not done yet: limits for each visitor. Today's limits are for the whole site, such as 500 new accounts a day.
+
+## When a figure changes
+
+UNHCR revises its numbers. When a new version arrives, everyone with an affected report is told "The figure in your report changed", with the figure before and now. Editors can swap in the new one. Readers of a shared report see the change too.
+
+A scheduled job ([`server/alerts.ts`](server/alerts.ts)) runs every minute:
+
+1. It takes the reports that haven't been checked against the newest version.
+2. It works out each answer on both versions, with today's code. A change to the wording of answers can't look like a change to a figure.
+3. Once every answer in a report is checked, it alerts everyone who can open it and marks the report done, in one transaction.
+
+**Each person is told once, even if the job stops halfway.** Nothing is remembered between runs except what's in the database, so the next run carries on. The alert's key is the person, report and version, so a second one can't exist. The tests stop the job before and after every database call, and always end with the same alerts.
+
+- **An answer that can't be checked** is tried five times. Then the others go ahead, and the report says which figure to check.
+- **Several versions at once** give one alert, not one each.
+- **On the site only.** There are no emails, because the site doesn't have any addresses.
+- **Three answers a run,** to stay inside Cloudflare's free limits. That is about 4,000 a day.
+
+## Moving the site
+
+Passkeys belong to one web address. Moving the site to a new domain would lock people out until they use a recovery code there.
 
 ## Decisions
 
@@ -143,6 +162,7 @@ It runs on Cloudflare Pages. Pushing to GitHub doesn't publish it; this does. Th
 
 ```bash
 npm run db:load -- --remote
+npx wrangler deploy -c jobs/wrangler.toml   # only when the job changes
 npm run build
 npx wrangler pages deploy dist --project-name refugee-routes --branch main
 ```
@@ -157,6 +177,7 @@ shared/     data, country names, query checks, answers (used by everything below
 src/        the site
 functions/  the web addresses: ask the AI for a query, save and read answers
 server/     saved answers, accounts, teams and reports
+jobs/       the scheduled job that sends alerts
 migrations/ the database tables
 eval/       questions, marking and results
 bench/      MongoDB comparison

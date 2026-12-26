@@ -88,35 +88,47 @@ class StoredDataset extends Dataset {
   }
 }
 
+type VersionRow = { id: number; downloaded: string; hash: string; meta: string };
+const versionRow = (db: Database, id: number) => db.prepare("SELECT id, downloaded, hash, meta FROM versions WHERE id = ?").bind(id).first<VersionRow>();
+const toVersion = (row: VersionRow): Version => ({ id: row.id, downloaded: row.downloaded, meta: JSON.parse(row.meta) });
+
+export async function readVersion(db: Database, id: number): Promise<Version | null> {
+  const row = await versionRow(db, id);
+  return row && toVersion(row);
+}
+
 // A published version never changes, so its country names are only worked out once.
 const known = new Map<string, { version: Version; names: CountryNames }>();
 export async function findVersion(db: Database, id: number): Promise<{ version: Version; names: CountryNames } | null> {
-  const row = await db.prepare("SELECT id, downloaded, hash, meta FROM versions WHERE id = ?").bind(id).first<{ id: number; downloaded: string; hash: string; meta: string }>();
+  const row = await versionRow(db, id);
   if (!row) return null;
   let found = known.get(row.hash);
   if (!found) {
-    const version: Version = { id: row.id, downloaded: row.downloaded, meta: JSON.parse(row.meta) };
+    const version = toVersion(row);
     found = { version, names: new CountryNames(new StoredDataset(version)) };
     known.set(row.hash, found);
   }
   return found;
 }
 
-export type Answered = { query: Query; answer: Answer } | Exclude<Interpretation, { kind: "query" }>;
-
 const MAX_ROUNDS = 8;
-export async function answerFrom(db: Database, version: Version, names: CountryNames, raw: RawQuery, question: string): Promise<Answered> {
+/** Runs code written for the full dataset, fetching only the figures it asks for. */
+export async function runOn<T>(db: Database, version: Version, work: (data: Dataset) => T): Promise<T> {
   const data = new StoredDataset(version);
   for (let round = 0; round < MAX_ROUNDS; round++) {
-    let result: Answered | null = null, failure: unknown;
-    try {
-      const read = interpret(raw, question, data, names);
-      result = read.kind === "query" ? { query: read.query, answer: runQuery(read.query, data) } : read;
-    } catch (error) { failure = error; }
+    let result: { value: T } | null = null, failure: unknown;
+    try { result = { value: work(data) }; } catch (error) { failure = error; }
     // Anything worked out while a figure was missing is thrown away.
     if (data.needs.size) { await data.fetch(db, version.id); continue; }
-    if (failure) throw failure;
-    return result!;
+    if (!result) throw failure;
+    return result.value;
   }
   throw new Error("The query kept asking for more figures");
 }
+
+export type Answered = { query: Query; answer: Answer } | Exclude<Interpretation, { kind: "query" }>;
+export const answerFrom = (db: Database, version: Version, names: CountryNames, raw: RawQuery, question: string): Promise<Answered> =>
+  runOn(db, version, (data) => {
+    const read = interpret(raw, question, data, names);
+    return read.kind === "query" ? { query: read.query, answer: runQuery(read.query, data) } : read;
+  });
