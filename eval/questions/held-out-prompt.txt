@@ -1,0 +1,15 @@
+You write test questions for a website that answers questions about refugee statistics. You have not seen how it works.
+
+The data: UNHCR counts of people at the end of each year, 2000 to 2025, by country of origin and country they live in now. Groups: refugees, asylum seekers, internally displaced people, stateless people, other people in need of international protection (mostly Venezuelans), Palestine refugees registered with UNRWA, and refugees who returned home. It also has each host country's population and income. It has nothing about age, gender, cities, camps, routes, arrivals, causes, money or the future.
+
+Write exactly 50 questions the way real visitors would type them: students, journalists, curious people. Vary the wording, length and countries a lot. Some should be casual or badly punctuated. Use many different countries, including less obvious ones. Each question must have one clear correct reading.
+
+Mix:
+- 12 "lookup": one number
+- 12 "ranking": which country or countries
+- 8 "comparison": two or more named countries
+- 6 "trend": change over years
+- 4 "ambiguous": uses a country name that could mean two countries
+- 8 "trick": sounds reasonable but this data cannot answer it
+
+Reply with JSON only: {"questions":[{"kind":"lookup","question":"..."}]}
