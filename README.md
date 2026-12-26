@@ -70,7 +70,7 @@ UNHCR's API also returns mid-year counts labelled as a full year. The download s
 
 "Save this answer" gives an answer its own link. It records the question, the figure, the source and the data version, and it never changes, even after UNHCR revises the figure.
 
-- **The server works out the figure itself.** The browser sends the question, the query and the version. The server runs the same checks and answer code (`shared/`) on figures from the database, so nobody can save a made-up number. The tests compare it with the browser on all 150 questions.
+- **The server works out the figure itself.** The browser sends the question, the query and the version. The server runs the same checks and answer code (`shared/`) on figures from the database, so nobody can save a made-up number. The query must be the fixed rules' own reading of the question, or one the AI gave and the server signed, so nobody can pair a question with another answer. If the AI and the rules disagree, the saved answer says so. The tests compare it with the browser on all 150 questions.
 - **Every version is in the database.** Each row holds one group and pair of countries, with its years, and says which versions it is good for. A revision only writes the rows it changes. Totals are stored ready-made, so an answer reads a few hundred rows at most, always through an index.
 - **Nothing about people.** An answer holds no refugee records, and nothing about who saved it. Saved questions are public, so they can only use words the site knows. That keeps out names, phone numbers and links.
 - **Limits.** 1,000 new answers a day, so one busy day can't use up the free database. The same answer saved twice gets the same link.
@@ -97,6 +97,7 @@ A personal report has one owner and nobody else can open it. People without acce
 - **Passkeys, not passwords.** Sign-in uses the fingerprint, face or PIN that unlocks a device. The site stores a name the person picks and the public half of the passkey. It never asks for an email. A recovery code, shown once, gets someone back in after losing a device. [SimpleWebAuthn](https://simplewebauthn.dev) checks the signatures.
 - **No free text in reports.** A note about one refugee could put them in danger if it leaked, so there is nowhere to write one. Titles can only use words the site knows.
 - **Rules live in the database writes.** Each write checks the person's role as it happens, so someone removed a moment ago can't finish a change. The tests try every role against every action.
+- **Unfinished sign-ins take no room.** Each challenge is signed and sent to the browser, not stored, so nobody can fill up a waiting list. Used ones are kept until they expire, so each works once.
 - **Secrets are stored as fingerprints.** Session tokens, recovery codes and invitation links are hashed. A shared report's link isn't, so its editors can copy it again.
 - **Two people can edit safely.** Saving over someone else's newer version is refused.
 - **Risky changes ask again.** Deleting an account, adding a passkey or getting a new recovery code needs the passkey used in the last ten minutes.
@@ -107,11 +108,11 @@ UNHCR revises its numbers. When a new version arrives, everyone with an affected
 
 A scheduled job ([`server/alerts.ts`](server/alerts.ts)) runs every minute:
 
-1. It takes the reports that haven't been checked against the newest version.
+1. It takes the reports that haven't been checked against the newest version, up to 200 at a time.
 2. It works out each answer on both versions, with today's code. A change to the wording of answers can't look like a change to a figure.
-3. Once every answer in a report is checked, it alerts everyone who can open it and marks the report done, in one transaction.
+3. Every report whose answers are all checked is finished together: everyone who can open it is alerted and it is marked done, in one transaction. Reports with nothing to check don't hold anyone up.
 
-**Each person is told once, even if the job stops halfway.** Nothing is remembered between runs except what's in the database, so the next run carries on. The alert's key is the person, report and version, so a second one can't exist. The tests stop the job before and after every database call, and always end with the same alerts.
+**Each person is told once, even if the job stops halfway.** Nothing is remembered between runs except what's in the database, so the next run carries on. The alert's key is the person, report and version, so a second one can't exist. If an outdated answer is added later, the same alert becomes unread again and shows only that change. The tests stop the job before and after every database call, and always end with the same alerts.
 
 - **An answer that can't be checked** is tried five times. Then the others go ahead, and the report says which figure to check.
 - **Several versions at once** give one alert, not one each.

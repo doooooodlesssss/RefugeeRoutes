@@ -252,6 +252,7 @@ function Entry({ answer, data }: { answer: ReportAnswer; data: Dataset }) {
       <p className="answer-line">{answer.sentence}</p>
       {answer.notes.map((note) => <p key={note} className="answer-note">{note}</p>)}
       {answer.revised && <div className="revised"><p><strong>The figure has changed since this was saved.</strong> In version {answer.revised.version}: {answer.revised.sentence}</p></div>}
+      {answer.doubt && <p className="answer-note">The AI and the site’s fixed rules read this question differently. Check that the answer fits the question.</p>}
       {answer.unchecked && <p className="answer-note">This figure couldn’t be compared with version {answer.unchecked}, so check it before you use it.</p>}
       <p className="source">{answer.source} Version {answer.version}{data.version > answer.version && ` (the site is now on version ${data.version})`}. <a href={`?view=answer&answer=${answer.id}`}>See the rows behind this</a></p>
     </>

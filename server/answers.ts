@@ -1,12 +1,16 @@
 // Saves an answer once, with everything needed to check it later, and reads it back.
-import { headline, sourceOf, type Answer, type Row } from "../shared/answer.ts";
+import { headline, runQuery, sourceOf, type Answer, type Row } from "../shared/answer.ts";
 import { MAX_QUESTION } from "../shared/prompt.ts";
-import type { Query, RawQuery } from "../shared/query.ts";
-import { answerFrom, findVersion, type Database, type Version } from "./stored.ts";
+import { interpret, type Query, type RawQuery } from "../shared/query.ts";
+import { rulesQuery } from "../shared/rules.ts";
+import { isSigned, readingOf } from "./keys.ts";
+import { findVersion, runOn, type Database, type Version } from "./stored.ts";
 
 export type SavedAnswer = {
   id: string; question: string; sentence: string; figure: number; unit: string; rows: Row[]; notes: string[];
   query: Query; source: string; version: number; downloaded: string; savedAt: string;
+  /** The AI and the fixed rules read the question differently, so a person should check the answer fits it. */
+  doubt?: true;
 };
 export type Outcome = { status: number; body: SavedAnswer | { error: string; message: string } };
 
@@ -27,7 +31,7 @@ async function idFor(parts: unknown): Promise<string> {
 export type StoredAnswer = { id: string; question: string; query: string; sentence: string; figure: number; unit: string; details: string; source: string; version: number; downloaded: string; created_at: string };
 export const ANSWER_COLUMNS = "answers.*, versions.downloaded";
 export function toAnswer({ details, created_at: savedAt, query, ...rest }: StoredAnswer): SavedAnswer {
-  return { ...rest, ...(JSON.parse(details) as { rows: Row[]; notes: string[] }), query: JSON.parse(query), savedAt };
+  return { ...rest, ...(JSON.parse(details) as { rows: Row[]; notes: string[]; doubt?: true }), query: JSON.parse(query), savedAt };
 }
 
 export async function readAnswer(db: Database, id: string): Promise<Outcome> {
@@ -36,7 +40,7 @@ export async function readAnswer(db: Database, id: string): Promise<Outcome> {
 }
 
 export async function saveAnswer(db: Database, input: unknown, now = new Date()): Promise<Outcome> {
-  const { question: typed, query: raw, version: versionId } = (input ?? {}) as { question?: unknown; query?: unknown; version?: unknown };
+  const { question: typed, query: raw, version: versionId, signature } = (input ?? {}) as { question?: unknown; query?: unknown; version?: unknown; signature?: unknown };
   const question = typeof typed === "string" ? typed.trim().replace(/\s+/g, " ") : "";
   if (!question || question.length > MAX_QUESTION || !raw || typeof raw !== "object" || !Number.isInteger(versionId)) return no(400, "bad_request", "That answer can’t be saved.");
 
@@ -49,13 +53,23 @@ export async function saveAnswer(db: Database, input: unknown, now = new Date())
   if (stranger) return no(422, "unknown_word", `Saved questions are public, so they can only use words this site knows. Try it without “${stranger}”.`);
 
   // The figure is worked out here. Nothing the browser says about it is used.
-  const answered = await answerFrom(db, version, names, raw as RawQuery, question);
-  if (!("answer" in answered)) return no(422, "no_answer", "This question has no answer to save.");
-  return storeAnswer(db, version, question, answered.query, answered.answer, now);
+  const rules = rulesQuery(question, names, version.meta.to);
+  const { read, plain, answer } = await runOn(db, version, (data) => {
+    const read = interpret(raw as RawQuery, question, data, names);
+    return { read, plain: interpret(rules, question, data, names), answer: read.kind === "query" ? runQuery(read.query, data) : null };
+  });
+  if (read.kind !== "query" || !answer) return no(422, "no_answer", "This question has no answer to save.");
+
+  // The query has to be this site's own reading of the question: the fixed rules', or one the AI gave and the server signed.
+  const same = plain.kind === "query" && JSON.stringify(read.query) === JSON.stringify(plain.query);
+  if (!same && !await isSigned(db, "answers", readingOf(question, raw), signature)) return no(422, "mismatch", "That answer doesn’t belong to this question. Ask the question again, then save it.");
+  // How long a list is doesn't change what it says.
+  const doubt = plain.kind === "query" && JSON.stringify({ ...read.query, limit: 0 }) !== JSON.stringify({ ...plain.query, limit: 0 });
+  return storeAnswer(db, version, question, read.query, answer, now, doubt);
 }
 
 /** Writes down an answer the server has worked out. */
-export async function storeAnswer(db: Database, version: Version, question: string, query: Query, answer: Answer, now: Date): Promise<Outcome> {
+export async function storeAnswer(db: Database, version: Version, question: string, query: Query, answer: Answer, now: Date, doubt = false): Promise<Outcome> {
   const row = headline(query, answer);
   if (!row) return no(422, "no_answer", "This question has no figure to save.");
 
@@ -63,7 +77,7 @@ export async function storeAnswer(db: Database, version: Version, question: stri
   const day = now.toISOString().slice(0, 10);
   await db.prepare(`INSERT OR IGNORE INTO answers (id, question, query, sentence, figure, unit, details, source, version, created_at)
     SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ? WHERE (SELECT count(*) FROM answers WHERE created_at >= ?) < ?`)
-    .bind(id, question, JSON.stringify(query), answer.sentence, row.value, answer.unit, JSON.stringify({ rows: answer.rows, notes: answer.notes }),
+    .bind(id, question, JSON.stringify(query), answer.sentence, row.value, answer.unit, JSON.stringify({ rows: answer.rows, notes: answer.notes, ...(doubt && { doubt }) }),
       sourceOf(query, version.downloaded), version.id, now.toISOString(), day, DAILY_LIMIT).run();
   const saved = await readAnswer(db, id);
   return saved.status === 200 ? saved : no(429, "daily_limit", "Too many answers were saved today. Try again tomorrow.");

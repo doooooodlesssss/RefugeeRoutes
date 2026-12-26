@@ -23,6 +23,7 @@ export function AnswerView({ id, data, change }: { id: string; data: Dataset; ch
       <section className="answer saved">
         <p className="answer-line">{saved.sentence}</p>
         {saved.notes.map((note) => <p key={note} className="answer-note">{note}</p>)}
+        {saved.doubt && <p className="answer-note">The AI and the site’s fixed rules read this question differently. Check that the answer fits the question.</p>}
         <div className="answer-actions">
           <CopyLink to={`?view=answer&answer=${saved.id}`} />
           <button type="button" className="link" onClick={() => change({ view: "map", answer: "", question: saved.question })}>Ask this again</button>

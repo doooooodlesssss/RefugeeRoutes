@@ -51,10 +51,11 @@ export async function limit(db: Database, request: Request, what: Limited, now =
   throw new Refusal(429, "slow_down", `That’s a lot of requests from your connection. Try again in ${wait === 1 ? "a minute" : wait < 120 ? `${wait} minutes` : `${Math.ceil(wait / 60)} hours`}.`);
 }
 
-/** Deletes finished counts and old keys. The scheduled job runs this every minute. */
+/** Deletes finished counts, old keys and used sign-ins that have expired. The scheduled job runs this every minute. */
 export async function tidyLimits(db: Database, now: Date): Promise<void> {
   await db.batch([
     db.prepare("DELETE FROM limits WHERE ends_at <= ?").bind(now.toISOString()),
+    db.prepare("DELETE FROM used_challenges WHERE expires_at <= ?").bind(now.toISOString()),
     db.prepare("DELETE FROM day_keys WHERE day < ?").bind(now.toISOString().slice(0, 10)),
     db.prepare("DELETE FROM errors WHERE last_seen < ?").bind(later(now, -90 * 24 * 60)),
   ]);
