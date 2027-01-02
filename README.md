@@ -202,7 +202,7 @@ load/       the load test
 
 ## Credits
 
-- Built by [doooooodlesssss](https://github.com/doooooodlesssss).
+- Built by [Diya Bangera](https://www.diyabangera.in/). The story behind it: [case study](https://www.diyabangera.in/refugeeroutes.html).
 - The first version had a chatbot by [kapish19](https://github.com/kapish19). It's on the [`chatbot`](https://github.com/doooooodlesssss/RefugeeRoutes/tree/chatbot) branch, and its method is the baseline on the scorecard.
 - Figures: [UNHCR Refugee Data Finder](https://www.unhcr.org/refugee-statistics/), including UNRWA's counts. Population and income: [World Bank](https://data.worldbank.org/). Map shapes: Natural Earth.
 
